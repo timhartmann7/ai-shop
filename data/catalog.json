@@ -1,0 +1,1453 @@
+{
+  "currency": "USD",
+  "products": [
+    {
+      "id": "iphone-18-pro",
+      "slug": "iphone-18-pro",
+      "category": "iphone",
+      "name": "iPhone 18 Pro",
+      "tagline": "Три камеры 48 Мп и чип A20 Pro.",
+      "description": "Флагман в компактном корпусе: три камеры 48 Мп с телеобъективом 4× и оптическим качеством зума до 8×. Чип A20 Pro и до 36 часов видео без подзарядки.",
+      "specs": [
+        {
+          "label": "Дисплей",
+          "value": "6,3″ Super Retina XDR, ProMotion 120 Гц"
+        },
+        {
+          "label": "Чип",
+          "value": "A20 Pro"
+        },
+        {
+          "label": "Камера",
+          "value": "48 Мп Fusion: основная, сверхширокоугольная и телефото 4×; фронтальная 18 Мп Center Stage"
+        },
+        {
+          "label": "Аккумулятор",
+          "value": "До 36 ч видео; MagSafe и Qi2 до 25 Вт"
+        },
+        {
+          "label": "Вес",
+          "value": "211 г"
+        }
+      ],
+      "colors": [
+        {
+          "id": "silver",
+          "name": "Серебристый",
+          "original": "Silver",
+          "hex": "#e3e4e5"
+        },
+        {
+          "id": "black",
+          "name": "Чёрный",
+          "original": "Black",
+          "hex": "#3a3a3c"
+        },
+        {
+          "id": "glacier",
+          "name": "Ледниковый",
+          "original": "Glacier",
+          "hex": "#c5d3dc"
+        },
+        {
+          "id": "burgundy",
+          "name": "Бордовый",
+          "original": "Burgundy",
+          "hex": "#6d2633"
+        }
+      ],
+      "variants": [
+        {
+          "sku": "iphone-18-pro-256gb",
+          "label": "256 ГБ",
+          "priceCents": 119900,
+          "inStock": true
+        },
+        {
+          "sku": "iphone-18-pro-512gb",
+          "label": "512 ГБ",
+          "priceCents": 139900,
+          "inStock": true
+        },
+        {
+          "sku": "iphone-18-pro-1tb",
+          "label": "1 ТБ",
+          "priceCents": 179900,
+          "inStock": true
+        },
+        {
+          "sku": "iphone-18-pro-2tb",
+          "label": "2 ТБ",
+          "priceCents": 239900,
+          "inStock": true
+        }
+      ]
+    },
+    {
+      "id": "iphone-18-pro-max",
+      "slug": "iphone-18-pro-max",
+      "category": "iphone",
+      "name": "iPhone 18 Pro Max",
+      "tagline": "Самый большой экран и самая долгая работа.",
+      "description": "Те же три камеры 48 Мп и чип A20 Pro, что у iPhone 18 Pro, но экран 6,9″ и до 45 часов видео. Для тех, кто снимает и смотрит больше всех.",
+      "specs": [
+        {
+          "label": "Дисплей",
+          "value": "6,9″ Super Retina XDR, ProMotion 120 Гц"
+        },
+        {
+          "label": "Чип",
+          "value": "A20 Pro"
+        },
+        {
+          "label": "Камера",
+          "value": "48 Мп Fusion: основная, сверхширокоугольная и телефото 4×; фронтальная 18 Мп Center Stage"
+        },
+        {
+          "label": "Аккумулятор",
+          "value": "До 45 ч видео; MagSafe и Qi2 до 25 Вт"
+        },
+        {
+          "label": "Вес",
+          "value": "249 г"
+        }
+      ],
+      "colors": [
+        {
+          "id": "silver",
+          "name": "Серебристый",
+          "original": "Silver",
+          "hex": "#e3e4e5"
+        },
+        {
+          "id": "black",
+          "name": "Чёрный",
+          "original": "Black",
+          "hex": "#3a3a3c"
+        },
+        {
+          "id": "glacier",
+          "name": "Ледниковый",
+          "original": "Glacier",
+          "hex": "#c5d3dc"
+        },
+        {
+          "id": "burgundy",
+          "name": "Бордовый",
+          "original": "Burgundy",
+          "hex": "#6d2633"
+        }
+      ],
+      "variants": [
+        {
+          "sku": "iphone-18-pro-max-256gb",
+          "label": "256 ГБ",
+          "priceCents": 129900,
+          "inStock": true
+        },
+        {
+          "sku": "iphone-18-pro-max-512gb",
+          "label": "512 ГБ",
+          "priceCents": 149900,
+          "inStock": true
+        },
+        {
+          "sku": "iphone-18-pro-max-1tb",
+          "label": "1 ТБ",
+          "priceCents": 189900,
+          "inStock": true
+        },
+        {
+          "sku": "iphone-18-pro-max-2tb",
+          "label": "2 ТБ",
+          "priceCents": 249900,
+          "inStock": true
+        }
+      ]
+    },
+    {
+      "id": "iphone-duo",
+      "slug": "iphone-duo",
+      "category": "iphone",
+      "name": "iPhone Duo",
+      "tagline": "Первый складной iPhone.",
+      "description": "Раскрывается в экран 7,6″, а в сложенном виде работает как обычный iPhone с внешним экраном 5,4″. Внутри чип A20 Pro и три камеры.",
+      "specs": [
+        {
+          "label": "Дисплей",
+          "value": "Внутренний 7,6″ складной OLED; внешний 5,4″ OLED"
+        },
+        {
+          "label": "Чип",
+          "value": "A20 Pro"
+        },
+        {
+          "label": "Камера",
+          "value": "48 Мп Fusion основная, 48 Мп сверхширокоугольная, 12 Мп телефото 2×"
+        },
+        {
+          "label": "Аккумулятор",
+          "value": "До 44 ч видео на внешнем экране, до 31 ч на внутреннем; MagSafe до 25 Вт"
+        },
+        {
+          "label": "Вес",
+          "value": "254 г; толщина 11,3 мм в сложенном виде"
+        }
+      ],
+      "colors": [
+        {
+          "id": "night-sky",
+          "name": "Ночное небо",
+          "original": "Night Sky",
+          "hex": "#2b2d33"
+        },
+        {
+          "id": "star-white",
+          "name": "Звёздный белый",
+          "original": "Star White",
+          "hex": "#ecebe6"
+        }
+      ],
+      "variants": [
+        {
+          "sku": "iphone-duo-256gb",
+          "label": "256 ГБ",
+          "priceCents": 199900,
+          "inStock": true
+        },
+        {
+          "sku": "iphone-duo-512gb",
+          "label": "512 ГБ",
+          "priceCents": 219900,
+          "inStock": true
+        },
+        {
+          "sku": "iphone-duo-1tb",
+          "label": "1 ТБ",
+          "priceCents": 259900,
+          "inStock": true
+        },
+        {
+          "sku": "iphone-duo-2tb",
+          "label": "2 ТБ",
+          "priceCents": 319900,
+          "inStock": false
+        }
+      ]
+    },
+    {
+      "id": "iphone-air",
+      "slug": "iphone-air",
+      "category": "iphone",
+      "name": "iPhone Air",
+      "tagline": "Самый тонкий iPhone.",
+      "description": "Корпус толщиной 5,6 мм и весом 165 г с экраном 6,5″ и чипом A19 Pro. Одна камера 48 Мп заменяет несколько объективов за счёт кадрирования.",
+      "specs": [
+        {
+          "label": "Дисплей",
+          "value": "6,5″ Super Retina XDR, ProMotion 120 Гц"
+        },
+        {
+          "label": "Чип",
+          "value": "A19 Pro"
+        },
+        {
+          "label": "Камера",
+          "value": "48 Мп Fusion; фронтальная 18 Мп Center Stage"
+        },
+        {
+          "label": "Аккумулятор",
+          "value": "До 27 ч видео; MagSafe"
+        },
+        {
+          "label": "Вес",
+          "value": "165 г; толщина 5,6 мм"
+        }
+      ],
+      "colors": [
+        {
+          "id": "sky-blue",
+          "name": "Небесно-голубой",
+          "original": "Sky Blue",
+          "hex": "#d4e3ee"
+        },
+        {
+          "id": "light-gold",
+          "name": "Светло-золотой",
+          "original": "Light Gold",
+          "hex": "#ede0c8"
+        },
+        {
+          "id": "cloud-white",
+          "name": "Облачно-белый",
+          "original": "Cloud White",
+          "hex": "#f3f3f1"
+        },
+        {
+          "id": "space-black",
+          "name": "Чёрный космос",
+          "original": "Space Black",
+          "hex": "#2f2e30"
+        }
+      ],
+      "variants": [
+        {
+          "sku": "iphone-air-256gb",
+          "label": "256 ГБ",
+          "priceCents": 109900,
+          "inStock": true
+        },
+        {
+          "sku": "iphone-air-512gb",
+          "label": "512 ГБ",
+          "priceCents": 129900,
+          "inStock": true
+        },
+        {
+          "sku": "iphone-air-1tb",
+          "label": "1 ТБ",
+          "priceCents": 169900,
+          "inStock": true
+        }
+      ]
+    },
+    {
+      "id": "iphone-17",
+      "slug": "iphone-17",
+      "category": "iphone",
+      "name": "iPhone 17",
+      "tagline": "ProMotion и две камеры 48 Мп.",
+      "description": "Экран 6,3″ с частотой до 120 Гц, чип A19 и две камеры 48 Мп. Фронтальная камера Center Stage сама расширяет кадр, когда в него входят друзья.",
+      "specs": [
+        {
+          "label": "Дисплей",
+          "value": "6,3″ Super Retina XDR, ProMotion 120 Гц"
+        },
+        {
+          "label": "Чип",
+          "value": "A19"
+        },
+        {
+          "label": "Камера",
+          "value": "48 Мп Dual Fusion: основная и сверхширокоугольная; фронтальная 18 Мп Center Stage"
+        },
+        {
+          "label": "Аккумулятор",
+          "value": "До 30 ч видео; MagSafe"
+        },
+        {
+          "label": "Вес",
+          "value": "177 г"
+        }
+      ],
+      "colors": [
+        {
+          "id": "lavender",
+          "name": "Лавандовый",
+          "original": "Lavender",
+          "hex": "#d9cde6"
+        },
+        {
+          "id": "sage",
+          "name": "Шалфей",
+          "original": "Sage",
+          "hex": "#c3cdb4"
+        },
+        {
+          "id": "mist-blue",
+          "name": "Туманно-голубой",
+          "original": "Mist Blue",
+          "hex": "#b9cbe0"
+        },
+        {
+          "id": "white",
+          "name": "Белый",
+          "original": "White",
+          "hex": "#f5f5f0"
+        },
+        {
+          "id": "black",
+          "name": "Чёрный",
+          "original": "Black",
+          "hex": "#2e2e30"
+        }
+      ],
+      "variants": [
+        {
+          "sku": "iphone-17-256gb",
+          "label": "256 ГБ",
+          "priceCents": 92900,
+          "inStock": true
+        },
+        {
+          "sku": "iphone-17-512gb",
+          "label": "512 ГБ",
+          "priceCents": 112900,
+          "inStock": true
+        }
+      ]
+    },
+    {
+      "id": "iphone-17e",
+      "slug": "iphone-17e",
+      "category": "iphone",
+      "name": "iPhone 17e",
+      "tagline": "Чип A19 по доступной цене.",
+      "description": "Самый доступный iPhone в линейке: экран 6,1″, тот же чип A19, что у iPhone 17, и камера 48 Мп. До 26 часов видео.",
+      "specs": [
+        {
+          "label": "Дисплей",
+          "value": "6,1″ Super Retina XDR"
+        },
+        {
+          "label": "Чип",
+          "value": "A19"
+        },
+        {
+          "label": "Камера",
+          "value": "48 Мп Fusion; фронтальная 12 Мп TrueDepth"
+        },
+        {
+          "label": "Аккумулятор",
+          "value": "До 26 ч видео"
+        },
+        {
+          "label": "Вес",
+          "value": "169 г"
+        }
+      ],
+      "colors": [
+        {
+          "id": "soft-pink",
+          "name": "Нежно-розовый",
+          "original": "Soft Pink",
+          "hex": "#f1d7d6"
+        },
+        {
+          "id": "white",
+          "name": "Белый",
+          "original": "White",
+          "hex": "#f5f5f0"
+        },
+        {
+          "id": "black",
+          "name": "Чёрный",
+          "original": "Black",
+          "hex": "#2e2e30"
+        }
+      ],
+      "variants": [
+        {
+          "sku": "iphone-17e-256gb",
+          "label": "256 ГБ",
+          "priceCents": 69900,
+          "inStock": true
+        },
+        {
+          "sku": "iphone-17e-512gb",
+          "label": "512 ГБ",
+          "priceCents": 89900,
+          "inStock": true
+        }
+      ]
+    },
+    {
+      "id": "iphone-16",
+      "slug": "iphone-16",
+      "category": "iphone",
+      "name": "iPhone 16",
+      "tagline": "Кнопка «Управление камерой» и чип A18.",
+      "description": "Модель 2024 года: чип A18, камера 48 Мп Fusion и кнопка «Управление камерой» для быстрых снимков.",
+      "specs": [
+        {
+          "label": "Дисплей",
+          "value": "6,1″ Super Retina XDR"
+        },
+        {
+          "label": "Чип",
+          "value": "A18"
+        },
+        {
+          "label": "Камера",
+          "value": "48 Мп Fusion и 12 Мп сверхширокоугольная"
+        },
+        {
+          "label": "Аккумулятор",
+          "value": "До 22 ч видео; MagSafe"
+        },
+        {
+          "label": "Вес",
+          "value": "170 г"
+        }
+      ],
+      "colors": [
+        {
+          "id": "ultramarine",
+          "name": "Ультрамарин",
+          "original": "Ultramarine",
+          "hex": "#7f8ff0"
+        },
+        {
+          "id": "teal",
+          "name": "Сине-зелёный",
+          "original": "Teal",
+          "hex": "#a6d0cb"
+        },
+        {
+          "id": "pink",
+          "name": "Розовый",
+          "original": "Pink",
+          "hex": "#f2bfd6"
+        },
+        {
+          "id": "white",
+          "name": "Белый",
+          "original": "White",
+          "hex": "#f5f5f0"
+        },
+        {
+          "id": "black",
+          "name": "Чёрный",
+          "original": "Black",
+          "hex": "#2e2e30"
+        }
+      ],
+      "variants": [
+        {
+          "sku": "iphone-16-128gb",
+          "label": "128 ГБ",
+          "priceCents": 82900,
+          "inStock": true
+        }
+      ]
+    },
+    {
+      "id": "macbook-neo",
+      "slug": "macbook-neo",
+      "category": "mac",
+      "name": "MacBook Neo",
+      "tagline": "Самый доступный MacBook.",
+      "description": "Лёгкий 13-дюймовый ноутбук на чипе A18 Pro в четырёх цветах. Для учёбы, работы с документами и видеозвонков, до 16 часов видео.",
+      "specs": [
+        {
+          "label": "Дисплей",
+          "value": "13″ Liquid Retina, 2408 × 1506, 500 нит"
+        },
+        {
+          "label": "Чип",
+          "value": "A18 Pro: 6‑ядерный CPU, 5‑ядерный GPU; 8 ГБ объединённой памяти"
+        },
+        {
+          "label": "Камера",
+          "value": "FaceTime HD 1080p"
+        },
+        {
+          "label": "Аккумулятор",
+          "value": "До 16 ч видео, до 11 ч в интернете"
+        },
+        {
+          "label": "Вес",
+          "value": "1,23 кг"
+        }
+      ],
+      "colors": [
+        {
+          "id": "silver",
+          "name": "Серебристый",
+          "original": "Silver",
+          "hex": "#e3e4e5"
+        },
+        {
+          "id": "blush",
+          "name": "Пудровый",
+          "original": "Blush",
+          "hex": "#efd2cf"
+        },
+        {
+          "id": "citrus",
+          "name": "Цитрусовый",
+          "original": "Citrus",
+          "hex": "#e6e48a"
+        },
+        {
+          "id": "indigo",
+          "name": "Индиго",
+          "original": "Indigo",
+          "hex": "#4d5583"
+        }
+      ],
+      "variants": [
+        {
+          "sku": "macbook-neo-256gb",
+          "label": "256 ГБ · Magic Keyboard",
+          "priceCents": 69900,
+          "inStock": true
+        },
+        {
+          "sku": "macbook-neo-512gb-touch-id",
+          "label": "512 ГБ · Magic Keyboard с Touch ID",
+          "priceCents": 79900,
+          "inStock": true
+        }
+      ]
+    },
+    {
+      "id": "macbook-air-13",
+      "slug": "macbook-air-13",
+      "category": "mac",
+      "name": "MacBook Air 13″",
+      "tagline": "Чип M5 в корпусе весом 1,23 кг.",
+      "description": "Тонкий и тихий: у MacBook Air нет вентилятора. Чип M5, экран Liquid Retina 13,6″ и до 18 часов видео от одной зарядки.",
+      "specs": [
+        {
+          "label": "Дисплей",
+          "value": "13,6″ Liquid Retina, 2560 × 1664, 500 нит"
+        },
+        {
+          "label": "Чип",
+          "value": "Apple M5, 10‑ядерный CPU"
+        },
+        {
+          "label": "Камера",
+          "value": "12 Мп Center Stage с Desk View"
+        },
+        {
+          "label": "Аккумулятор",
+          "value": "До 18 ч видео, до 15 ч в интернете"
+        },
+        {
+          "label": "Вес",
+          "value": "1,23 кг"
+        }
+      ],
+      "colors": [
+        {
+          "id": "sky-blue",
+          "name": "Небесно-голубой",
+          "original": "Sky Blue",
+          "hex": "#c9d8e4"
+        },
+        {
+          "id": "silver",
+          "name": "Серебристый",
+          "original": "Silver",
+          "hex": "#e3e4e5"
+        },
+        {
+          "id": "starlight",
+          "name": "Сияющая звезда",
+          "original": "Starlight",
+          "hex": "#ece3d4"
+        },
+        {
+          "id": "midnight",
+          "name": "Тёмная ночь",
+          "original": "Midnight",
+          "hex": "#2e3641"
+        }
+      ],
+      "variants": [
+        {
+          "sku": "macbook-air-13-m5-16gb-512gb",
+          "label": "M5 · 10 CPU / 8 GPU · 16 ГБ · 512 ГБ",
+          "priceCents": 129900,
+          "inStock": true
+        },
+        {
+          "sku": "macbook-air-13-m5-24gb-512gb",
+          "label": "M5 · 10 CPU / 10 GPU · 24 ГБ · 512 ГБ",
+          "priceCents": 149900,
+          "inStock": true
+        },
+        {
+          "sku": "macbook-air-13-m5-16gb-1tb",
+          "label": "M5 · 10 CPU / 10 GPU · 16 ГБ · 1 ТБ",
+          "priceCents": 159900,
+          "inStock": true
+        },
+        {
+          "sku": "macbook-air-13-m5-24gb-1tb",
+          "label": "M5 · 10 CPU / 10 GPU · 24 ГБ · 1 ТБ",
+          "priceCents": 179900,
+          "inStock": true
+        }
+      ]
+    },
+    {
+      "id": "macbook-air-15",
+      "slug": "macbook-air-15",
+      "category": "mac",
+      "name": "MacBook Air 15″",
+      "tagline": "Большой экран 15,3″ без лишнего веса.",
+      "description": "Тот же бесшумный MacBook Air на M5, но с экраном 15,3″ и шестью динамиками. Удобен, когда нужно держать открытыми два окна рядом.",
+      "specs": [
+        {
+          "label": "Дисплей",
+          "value": "15,3″ Liquid Retina, 2880 × 1864, 500 нит"
+        },
+        {
+          "label": "Чип",
+          "value": "Apple M5, 10‑ядерный CPU, 10‑ядерный GPU"
+        },
+        {
+          "label": "Камера",
+          "value": "12 Мп Center Stage с Desk View"
+        },
+        {
+          "label": "Аккумулятор",
+          "value": "До 18 ч видео, до 15 ч в интернете"
+        },
+        {
+          "label": "Вес",
+          "value": "1,51 кг"
+        }
+      ],
+      "colors": [
+        {
+          "id": "sky-blue",
+          "name": "Небесно-голубой",
+          "original": "Sky Blue",
+          "hex": "#c9d8e4"
+        },
+        {
+          "id": "silver",
+          "name": "Серебристый",
+          "original": "Silver",
+          "hex": "#e3e4e5"
+        },
+        {
+          "id": "starlight",
+          "name": "Сияющая звезда",
+          "original": "Starlight",
+          "hex": "#ece3d4"
+        },
+        {
+          "id": "midnight",
+          "name": "Тёмная ночь",
+          "original": "Midnight",
+          "hex": "#2e3641"
+        }
+      ],
+      "variants": [
+        {
+          "sku": "macbook-air-15-m5-16gb-512gb",
+          "label": "M5 · 10 CPU / 10 GPU · 16 ГБ · 512 ГБ",
+          "priceCents": 149900,
+          "inStock": true
+        },
+        {
+          "sku": "macbook-air-15-m5-24gb-512gb",
+          "label": "M5 · 10 CPU / 10 GPU · 24 ГБ · 512 ГБ",
+          "priceCents": 169900,
+          "inStock": true
+        },
+        {
+          "sku": "macbook-air-15-m5-16gb-1tb",
+          "label": "M5 · 10 CPU / 10 GPU · 16 ГБ · 1 ТБ",
+          "priceCents": 179900,
+          "inStock": true
+        },
+        {
+          "sku": "macbook-air-15-m5-24gb-1tb",
+          "label": "M5 · 10 CPU / 10 GPU · 24 ГБ · 1 ТБ",
+          "priceCents": 199900,
+          "inStock": true
+        }
+      ]
+    },
+    {
+      "id": "macbook-pro-14",
+      "slug": "macbook-pro-14",
+      "category": "mac",
+      "name": "MacBook Pro 14″",
+      "tagline": "Чипы M6, M5 Pro и M5 Max.",
+      "description": "Рабочий ноутбук для монтажа, разработки и 3D. Экран Liquid Retina XDR, порты HDMI и SDXC, до 24 часов видео на M6.",
+      "specs": [
+        {
+          "label": "Дисплей",
+          "value": "14,2″ Liquid Retina XDR, до 1600 нит в HDR"
+        },
+        {
+          "label": "Чип",
+          "value": "Apple M6, M5 Pro или M5 Max"
+        },
+        {
+          "label": "Камера",
+          "value": "12 Мп Center Stage"
+        },
+        {
+          "label": "Аккумулятор",
+          "value": "До 24 ч видео (M6), до 22 ч (M5 Pro), до 20 ч (M5 Max)"
+        },
+        {
+          "label": "Вес",
+          "value": "От 1,55 кг"
+        }
+      ],
+      "colors": [
+        {
+          "id": "space-black",
+          "name": "Чёрный космос",
+          "original": "Space Black",
+          "hex": "#2f2e30"
+        },
+        {
+          "id": "silver",
+          "name": "Серебристый",
+          "original": "Silver",
+          "hex": "#e3e4e5"
+        }
+      ],
+      "variants": [
+        {
+          "sku": "macbook-pro-14-m6-16gb-1tb",
+          "label": "M6 · 12 CPU / 12 GPU · 16 ГБ · 1 ТБ",
+          "priceCents": 199900,
+          "inStock": true
+        },
+        {
+          "sku": "macbook-pro-14-m6-24gb-1tb",
+          "label": "M6 · 12 CPU / 12 GPU · 24 ГБ · 1 ТБ",
+          "priceCents": 219900,
+          "inStock": true
+        },
+        {
+          "sku": "macbook-pro-14-m6-32gb-1tb",
+          "label": "M6 · 12 CPU / 12 GPU · 32 ГБ · 1 ТБ",
+          "priceCents": 239900,
+          "inStock": true
+        },
+        {
+          "sku": "macbook-pro-14-m5-pro-24gb-1tb",
+          "label": "M5 Pro · 15 CPU / 16 GPU · 24 ГБ · 1 ТБ",
+          "priceCents": 249900,
+          "inStock": true
+        },
+        {
+          "sku": "macbook-pro-14-m5-max-36gb-2tb",
+          "label": "M5 Max · 18 CPU / 32 GPU · 36 ГБ · 2 ТБ",
+          "priceCents": 409900,
+          "inStock": true
+        }
+      ]
+    },
+    {
+      "id": "macbook-pro-16",
+      "slug": "macbook-pro-16",
+      "category": "mac",
+      "name": "MacBook Pro 16″",
+      "tagline": "Самый большой экран XDR и M5 Max.",
+      "description": "Экран 16,2″ и чипы M5 Pro или M5 Max для тяжёлых проектов: монтажа 8K, сборки больших приложений и работы с локальными нейросетями.",
+      "specs": [
+        {
+          "label": "Дисплей",
+          "value": "16,2″ Liquid Retina XDR, до 1600 нит в HDR"
+        },
+        {
+          "label": "Чип",
+          "value": "Apple M5 Pro или M5 Max"
+        },
+        {
+          "label": "Камера",
+          "value": "12 Мп Center Stage"
+        },
+        {
+          "label": "Аккумулятор",
+          "value": "До 24 ч видео (M5 Pro), до 22 ч (M5 Max)"
+        },
+        {
+          "label": "Вес",
+          "value": "От 2,14 кг"
+        }
+      ],
+      "colors": [
+        {
+          "id": "space-black",
+          "name": "Чёрный космос",
+          "original": "Space Black",
+          "hex": "#2f2e30"
+        },
+        {
+          "id": "silver",
+          "name": "Серебристый",
+          "original": "Silver",
+          "hex": "#e3e4e5"
+        }
+      ],
+      "variants": [
+        {
+          "sku": "macbook-pro-16-m5-pro-24gb-1tb",
+          "label": "M5 Pro · 18 CPU / 20 GPU · 24 ГБ · 1 ТБ",
+          "priceCents": 299900,
+          "inStock": true
+        },
+        {
+          "sku": "macbook-pro-16-m5-max-36gb-2tb",
+          "label": "M5 Max · 18 CPU / 32 GPU · 36 ГБ · 2 ТБ",
+          "priceCents": 439900,
+          "inStock": true
+        }
+      ]
+    },
+    {
+      "id": "macbook-pro-14-proled",
+      "slug": "macbook-pro-14-proled",
+      "category": "mac",
+      "name": "MacBook Pro 14″ PROLED XDR",
+      "tagline": "Сенсорный OLED-экран до 2000 нит.",
+      "description": "MacBook Pro с тандемным OLED-экраном PROLED XDR: контрастность 10 000 000:1, яркость до 2000 нит и поддержка касаний. Чипы M5 Pro или M5 Max.",
+      "specs": [
+        {
+          "label": "Дисплей",
+          "value": "14,2″ PROLED XDR, тандемный OLED, сенсорный, до 2000 нит"
+        },
+        {
+          "label": "Чип",
+          "value": "Apple M5 Pro или M5 Max"
+        },
+        {
+          "label": "Камера",
+          "value": "12 Мп Center Stage с Desk View"
+        },
+        {
+          "label": "Аккумулятор",
+          "value": "До 24 ч"
+        },
+        {
+          "label": "Вес",
+          "value": "Около 1,36 кг"
+        }
+      ],
+      "colors": [
+        {
+          "id": "space-black",
+          "name": "Чёрный космос",
+          "original": "Space Black",
+          "hex": "#2f2e30"
+        },
+        {
+          "id": "silver",
+          "name": "Серебристый",
+          "original": "Silver",
+          "hex": "#e3e4e5"
+        }
+      ],
+      "variants": [
+        {
+          "sku": "macbook-pro-14-proled-m5-pro-24gb-1tb",
+          "label": "M5 Pro · 15 CPU / 16 GPU · 24 ГБ · 1 ТБ",
+          "priceCents": 289900,
+          "inStock": true
+        },
+        {
+          "sku": "macbook-pro-14-proled-m5-pro-48gb-1tb",
+          "label": "M5 Pro · 18 CPU / 20 GPU · 48 ГБ · 1 ТБ",
+          "priceCents": 369900,
+          "inStock": true
+        },
+        {
+          "sku": "macbook-pro-14-proled-m5-max-36gb-2tb",
+          "label": "M5 Max · 18 CPU / 32 GPU · 36 ГБ · 2 ТБ",
+          "priceCents": 449900,
+          "inStock": true
+        }
+      ]
+    },
+    {
+      "id": "macbook-pro-16-proled",
+      "slug": "macbook-pro-16-proled",
+      "category": "mac",
+      "name": "MacBook Pro 16″ PROLED XDR",
+      "tagline": "Большой сенсорный OLED для работы с цветом.",
+      "description": "Экран PROLED XDR 16,3″ с охватом P3 и Adobe RGB для фото, видео и дизайна. Чипы M5 Pro или M5 Max с памятью до 128 ГБ.",
+      "specs": [
+        {
+          "label": "Дисплей",
+          "value": "16,3″ PROLED XDR, тандемный OLED, сенсорный, до 2000 нит"
+        },
+        {
+          "label": "Чип",
+          "value": "Apple M5 Pro или M5 Max"
+        },
+        {
+          "label": "Камера",
+          "value": "12 Мп Center Stage с Desk View"
+        },
+        {
+          "label": "Аккумулятор",
+          "value": "До 24 ч"
+        },
+        {
+          "label": "Вес",
+          "value": "Около 1,81 кг"
+        }
+      ],
+      "colors": [
+        {
+          "id": "space-black",
+          "name": "Чёрный космос",
+          "original": "Space Black",
+          "hex": "#2f2e30"
+        },
+        {
+          "id": "silver",
+          "name": "Серебристый",
+          "original": "Silver",
+          "hex": "#e3e4e5"
+        }
+      ],
+      "variants": [
+        {
+          "sku": "macbook-pro-16-proled-m5-pro-24gb-1tb",
+          "label": "M5 Pro · 18 CPU / 20 GPU · 24 ГБ · 1 ТБ",
+          "priceCents": 339900,
+          "inStock": true
+        },
+        {
+          "sku": "macbook-pro-16-proled-m5-pro-48gb-1tb",
+          "label": "M5 Pro · 18 CPU / 20 GPU · 48 ГБ · 1 ТБ",
+          "priceCents": 399900,
+          "inStock": true
+        },
+        {
+          "sku": "macbook-pro-16-proled-m5-max-36gb-2tb",
+          "label": "M5 Max · 18 CPU / 32 GPU · 36 ГБ · 2 ТБ",
+          "priceCents": 479900,
+          "inStock": true
+        },
+        {
+          "sku": "macbook-pro-16-proled-m5-max-48gb-2tb",
+          "label": "M5 Max · 18 CPU / 40 GPU · 48 ГБ · 2 ТБ",
+          "priceCents": 539900,
+          "inStock": false
+        }
+      ]
+    },
+    {
+      "id": "usb-c-20w-power-adapter",
+      "slug": "usb-c-20w-power-adapter",
+      "category": "accessories",
+      "name": "20W USB-C Power Adapter",
+      "tagline": "Быстрая зарядка iPhone.",
+      "description": "Компактный адаптер питания на 20 Вт заряжает iPhone до 50% примерно за 30 минут. Кабель USB‑C продаётся отдельно.",
+      "specs": [
+        {
+          "label": "Мощность",
+          "value": "20 Вт"
+        },
+        {
+          "label": "Разъём",
+          "value": "USB‑C"
+        },
+        {
+          "label": "Совместимость",
+          "value": "iPhone, iPad, AirPods, Apple Watch"
+        }
+      ],
+      "colors": [
+        {
+          "id": "white",
+          "name": "Белый",
+          "original": "White",
+          "hex": "#f5f5f0"
+        }
+      ],
+      "variants": [
+        {
+          "sku": "usb-c-20w-power-adapter",
+          "label": "20 Вт",
+          "priceCents": 1900,
+          "inStock": true
+        }
+      ]
+    },
+    {
+      "id": "dynamic-power-adapter-40w",
+      "slug": "dynamic-power-adapter-40w",
+      "category": "accessories",
+      "name": "40W Dynamic Power Adapter with 60W Max",
+      "tagline": "40 Вт постоянно, до 60 Вт на пике.",
+      "description": "Адаптер сам подбирает мощность под устройство: заряжает iPhone быстрее, чем 20‑ваттный, и справляется с MacBook Air.",
+      "specs": [
+        {
+          "label": "Мощность",
+          "value": "40 Вт, до 60 Вт в пике"
+        },
+        {
+          "label": "Разъём",
+          "value": "USB‑C"
+        },
+        {
+          "label": "Совместимость",
+          "value": "iPhone, iPad, MacBook Air, MacBook Neo"
+        }
+      ],
+      "colors": [
+        {
+          "id": "white",
+          "name": "Белый",
+          "original": "White",
+          "hex": "#f5f5f0"
+        }
+      ],
+      "variants": [
+        {
+          "sku": "dynamic-power-adapter-40w",
+          "label": "40 Вт (до 60 Вт)",
+          "priceCents": 3900,
+          "inStock": true
+        }
+      ]
+    },
+    {
+      "id": "dual-usb-c-power-adapter-35w",
+      "slug": "dual-usb-c-power-adapter-35w",
+      "category": "accessories",
+      "name": "35W Dual USB-C Port Compact Power Adapter",
+      "tagline": "Два устройства от одной розетки.",
+      "description": "Компактный адаптер с двумя портами USB‑C и складной вилкой. Мощность 35 Вт делится между двумя устройствами.",
+      "specs": [
+        {
+          "label": "Мощность",
+          "value": "35 Вт суммарно"
+        },
+        {
+          "label": "Разъём",
+          "value": "2 × USB‑C"
+        },
+        {
+          "label": "Совместимость",
+          "value": "iPhone, iPad, MacBook Air, AirPods"
+        }
+      ],
+      "colors": [
+        {
+          "id": "white",
+          "name": "Белый",
+          "original": "White",
+          "hex": "#f5f5f0"
+        }
+      ],
+      "variants": [
+        {
+          "sku": "dual-usb-c-power-adapter-35w",
+          "label": "35 Вт, 2 порта",
+          "priceCents": 5900,
+          "inStock": true
+        }
+      ]
+    },
+    {
+      "id": "usb-c-power-adapter-140w",
+      "slug": "usb-c-power-adapter-140w",
+      "category": "accessories",
+      "name": "140W USB-C Power Adapter",
+      "tagline": "Быстрая зарядка MacBook Pro 16″.",
+      "description": "Самый мощный адаптер Apple: с кабелем USB‑C — MagSafe 3 заряжает MacBook Pro 16″ до 50% примерно за 30 минут.",
+      "specs": [
+        {
+          "label": "Мощность",
+          "value": "140 Вт"
+        },
+        {
+          "label": "Разъём",
+          "value": "USB‑C"
+        },
+        {
+          "label": "Совместимость",
+          "value": "MacBook Pro 14″ и 16″, MacBook Air"
+        }
+      ],
+      "colors": [
+        {
+          "id": "white",
+          "name": "Белый",
+          "original": "White",
+          "hex": "#f5f5f0"
+        }
+      ],
+      "variants": [
+        {
+          "sku": "usb-c-power-adapter-140w",
+          "label": "140 Вт",
+          "priceCents": 9900,
+          "inStock": false
+        }
+      ]
+    },
+    {
+      "id": "magsafe-charger",
+      "slug": "magsafe-charger",
+      "category": "accessories",
+      "name": "MagSafe Charger",
+      "tagline": "Беспроводная зарядка до 25 Вт.",
+      "description": "Магнитная зарядка точно встаёт на место. С адаптером на 30 Вт заряжает iPhone 16 и новее мощностью до 25 Вт.",
+      "specs": [
+        {
+          "label": "Мощность",
+          "value": "До 25 Вт с адаптером 30 Вт, до 15 Вт с адаптером 20 Вт"
+        },
+        {
+          "label": "Разъём",
+          "value": "USB‑C"
+        },
+        {
+          "label": "Совместимость",
+          "value": "iPhone с MagSafe, AirPods с беспроводным футляром"
+        }
+      ],
+      "colors": [
+        {
+          "id": "white",
+          "name": "Белый",
+          "original": "White",
+          "hex": "#f5f5f0"
+        }
+      ],
+      "variants": [
+        {
+          "sku": "magsafe-charger-1m",
+          "label": "Кабель 1 м",
+          "priceCents": 3900,
+          "inStock": true
+        },
+        {
+          "sku": "magsafe-charger-2m",
+          "label": "Кабель 2 м",
+          "priceCents": 4900,
+          "inStock": true
+        }
+      ]
+    },
+    {
+      "id": "usb-c-charge-cable",
+      "slug": "usb-c-charge-cable",
+      "category": "accessories",
+      "name": "USB-C Charge Cable",
+      "tagline": "Плетёный кабель для зарядки и данных.",
+      "description": "Плетёный кабель USB‑C с двух сторон. Версия на 1 м подходит для iPhone и iPad, версия на 2 м выдерживает 240 Вт для MacBook Pro.",
+      "specs": [
+        {
+          "label": "Мощность",
+          "value": "60 Вт (1 м) или 240 Вт (2 м)"
+        },
+        {
+          "label": "Разъём",
+          "value": "USB‑C — USB‑C"
+        },
+        {
+          "label": "Совместимость",
+          "value": "iPhone, iPad, Mac"
+        }
+      ],
+      "colors": [
+        {
+          "id": "white",
+          "name": "Белый",
+          "original": "White",
+          "hex": "#f5f5f0"
+        }
+      ],
+      "variants": [
+        {
+          "sku": "usb-c-charge-cable-60w-1m",
+          "label": "60 Вт, 1 м",
+          "priceCents": 1900,
+          "inStock": true
+        },
+        {
+          "sku": "usb-c-charge-cable-240w-2m",
+          "label": "240 Вт, 2 м",
+          "priceCents": 2900,
+          "inStock": true
+        }
+      ]
+    },
+    {
+      "id": "usb-c-to-magsafe-3-cable",
+      "slug": "usb-c-to-magsafe-3-cable",
+      "category": "accessories",
+      "name": "USB-C to MagSafe 3 Cable (2 m)",
+      "tagline": "Кабель в цвет вашего MacBook.",
+      "description": "Плетёный кабель длиной 2 м с магнитным разъёмом MagSafe 3: если зацепить его ногой, он просто отсоединится от ноутбука.",
+      "specs": [
+        {
+          "label": "Длина",
+          "value": "2 м"
+        },
+        {
+          "label": "Разъём",
+          "value": "USB‑C — MagSafe 3"
+        },
+        {
+          "label": "Совместимость",
+          "value": "MacBook Air и MacBook Pro с портом MagSafe 3"
+        }
+      ],
+      "colors": [
+        {
+          "id": "silver",
+          "name": "Серебристый",
+          "original": "Silver",
+          "hex": "#e3e4e5"
+        },
+        {
+          "id": "space-gray",
+          "name": "Серый космос",
+          "original": "Space Gray",
+          "hex": "#7d7e80"
+        },
+        {
+          "id": "starlight",
+          "name": "Сияющая звезда",
+          "original": "Starlight",
+          "hex": "#ece3d4"
+        },
+        {
+          "id": "midnight",
+          "name": "Тёмная ночь",
+          "original": "Midnight",
+          "hex": "#2e3641"
+        },
+        {
+          "id": "sky-blue",
+          "name": "Небесно-голубой",
+          "original": "Sky Blue",
+          "hex": "#c9d8e4"
+        },
+        {
+          "id": "space-black",
+          "name": "Чёрный космос",
+          "original": "Space Black",
+          "hex": "#2f2e30"
+        }
+      ],
+      "variants": [
+        {
+          "sku": "usb-c-to-magsafe-3-cable",
+          "label": "2 м",
+          "priceCents": 4900,
+          "inStock": true
+        }
+      ]
+    },
+    {
+      "id": "iphone-18-pro-silicone-case",
+      "slug": "iphone-18-pro-silicone-case",
+      "category": "accessories",
+      "name": "iPhone 18 Pro Silicone Case with MagSafe",
+      "tagline": "Мягкий силикон и встроенные магниты.",
+      "description": "Силиконовый чехол с подкладкой из микрофибры. Магниты MagSafe внутри, поэтому зарядка и кошелёк MagSafe работают прямо через чехол.",
+      "specs": [
+        {
+          "label": "Материал",
+          "value": "Силикон, внутри микрофибра"
+        },
+        {
+          "label": "MagSafe",
+          "value": "Встроенные магниты"
+        },
+        {
+          "label": "Совместимость",
+          "value": "iPhone 18 Pro или iPhone 18 Pro Max"
+        }
+      ],
+      "colors": [
+        {
+          "id": "crisp-blue",
+          "name": "Ярко-голубой",
+          "original": "Crisp Blue",
+          "hex": "#8fb8e6"
+        },
+        {
+          "id": "black",
+          "name": "Чёрный",
+          "original": "Black",
+          "hex": "#2e2e30"
+        },
+        {
+          "id": "burgundy",
+          "name": "Бордовый",
+          "original": "Burgundy",
+          "hex": "#6d2633"
+        },
+        {
+          "id": "magenta",
+          "name": "Маджента",
+          "original": "Magenta",
+          "hex": "#c2427f"
+        },
+        {
+          "id": "navy-blue",
+          "name": "Тёмно-синий",
+          "original": "Navy Blue",
+          "hex": "#2f3a5c"
+        },
+        {
+          "id": "olive",
+          "name": "Оливковый",
+          "original": "Olive",
+          "hex": "#77775a"
+        }
+      ],
+      "variants": [
+        {
+          "sku": "iphone-18-pro-silicone-case-pro",
+          "label": "Для iPhone 18 Pro",
+          "priceCents": 4900,
+          "inStock": true
+        },
+        {
+          "sku": "iphone-18-pro-silicone-case-pro-max",
+          "label": "Для iPhone 18 Pro Max",
+          "priceCents": 4900,
+          "inStock": true
+        }
+      ]
+    },
+    {
+      "id": "iphone-18-pro-clear-case",
+      "slug": "iphone-18-pro-clear-case",
+      "category": "accessories",
+      "name": "iPhone 18 Pro Clear Case with MagSafe",
+      "tagline": "Прозрачный чехол, цвет iPhone на виду.",
+      "description": "Прозрачный чехол из поликарбоната и гибкого материала по бокам. Магниты MagSafe внутри, цвет iPhone остаётся на виду.",
+      "specs": [
+        {
+          "label": "Материал",
+          "value": "Поликарбонат и гибкие боковины"
+        },
+        {
+          "label": "MagSafe",
+          "value": "Встроенные магниты"
+        },
+        {
+          "label": "Совместимость",
+          "value": "iPhone 18 Pro или iPhone 18 Pro Max"
+        }
+      ],
+      "colors": [
+        {
+          "id": "clear",
+          "name": "Прозрачный",
+          "original": "Clear",
+          "hex": "#eef1f4"
+        }
+      ],
+      "variants": [
+        {
+          "sku": "iphone-18-pro-clear-case-pro",
+          "label": "Для iPhone 18 Pro",
+          "priceCents": 4900,
+          "inStock": true
+        },
+        {
+          "sku": "iphone-18-pro-clear-case-pro-max",
+          "label": "Для iPhone 18 Pro Max",
+          "priceCents": 4900,
+          "inStock": true
+        }
+      ]
+    }
+  ]
+}
