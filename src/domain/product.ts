@@ -69,9 +69,6 @@ export class Product {
     return this.variants.some((variant) => variant.inStock);
   }
 
-  variant(sku: string): ProductVariant | undefined {
-    return this.variants.find((variant) => variant.sku === sku);
-  }
 
   colorImage(colorId: string): string {
     if (!this.colors.some((color) => color.id === colorId)) {
