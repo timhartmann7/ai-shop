@@ -1,0 +1,49 @@
+.skeleton {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 56px);
+}
+
+.media,
+.line {
+  border-radius: var(--radius-card);
+  background: rgb(0 0 0 / 0.05);
+  animation: pulse 1.4s var(--ease) infinite alternate;
+}
+
+.media {
+  aspect-ratio: 1;
+}
+
+.lines {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  padding-top: 24px;
+}
+
+.line {
+  height: 28px;
+  border-radius: 8px;
+}
+
+.line:first-child {
+  width: 70%;
+  height: 48px;
+}
+
+.line:last-child {
+  width: 40%;
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.5;
+  }
+}
+
+@media (max-width: 800px) {
+  .skeleton {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

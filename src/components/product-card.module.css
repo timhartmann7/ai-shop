@@ -1,0 +1,82 @@
+.card {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-card);
+  background: var(--glass-sheen), var(--glass-fill);
+  backdrop-filter: var(--glass-blur);
+  border: var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  overflow: hidden;
+  transition:
+    transform 0.4s var(--ease),
+    box-shadow 0.4s var(--ease);
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    var(--glass-shadow),
+    0 32px 64px rgb(0 0 0 / 0.08);
+}
+
+.media {
+  position: relative;
+  aspect-ratio: 5 / 4;
+  margin: 12px 12px 0;
+}
+
+.image {
+  object-fit: contain;
+  padding: 20px;
+  transition: transform 0.5s var(--ease);
+}
+
+.card:hover .image {
+  transform: scale(1.03);
+}
+
+.badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 4px 10px;
+  border-radius: var(--radius-control);
+  background: rgb(29 29 31 / 0.82);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 24px 24px;
+}
+
+.name {
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.tagline {
+  font-size: 15px;
+  color: var(--color-text-secondary);
+}
+
+.footer {
+  margin-top: auto;
+  padding-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.price {
+  font-size: 15px;
+  font-weight: 500;
+}

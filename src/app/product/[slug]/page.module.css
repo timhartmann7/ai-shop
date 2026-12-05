@@ -1,0 +1,26 @@
+.page {
+  max-width: var(--page-width);
+  margin: 32px auto 0;
+  padding: 0 var(--page-gutter);
+}
+
+.back {
+  display: inline-block;
+  margin-bottom: 16px;
+  padding: 6px 2px;
+  font-size: 15px;
+  color: var(--color-accent);
+}
+
+.back:hover {
+  text-decoration: underline;
+}
+
+.panel {
+  padding: clamp(20px, 4vw, 48px);
+  border-radius: 36px;
+  background: var(--glass-sheen), var(--glass-fill);
+  backdrop-filter: var(--glass-blur);
+  border: var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
