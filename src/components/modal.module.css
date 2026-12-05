@@ -12,8 +12,8 @@
 }
 
 .dialog::backdrop {
-  background: rgb(245 245 247 / 0.45);
-  backdrop-filter: blur(16px) saturate(140%);
+  /* Без размытия: любой blur под прокручиваемым окном съедает кадры. */
+  background: rgb(245 245 247 / 0.78);
   animation: fade 0.3s var(--ease);
 }
 
@@ -23,12 +23,12 @@
   margin: 0 auto;
   padding: clamp(24px, 4vw, 48px);
   border-radius: 36px;
-  background: var(--glass-sheen), rgb(255 255 255 / 0.82);
-  backdrop-filter: var(--glass-blur);
+  /* Без backdrop-filter: окно прокручивается, и размытие под ним пересчитывалось бы каждый кадр. */
+  background: var(--glass-sheen), #fff;
   border: var(--glass-border);
   box-shadow:
     var(--glass-shadow),
-    0 40px 120px rgb(0 0 0 / 0.14);
+    0 30px 60px rgb(0 0 0 / 0.12);
   animation: rise 0.4s var(--ease);
 }
 
