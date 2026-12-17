@@ -23,20 +23,23 @@
 
 ```
 src/
+  proxy.ts               Basic Auth перед /manager (в Next.js 16 middleware называется proxy)
+  config/env.ts          переменные окружения с проверкой zod, читаются лениво
   db/                    подключение к SQLite, миграции (db/migrations/*.sql), запуск миграций при старте
   agent/
     model.ts             ОДНА строка выбора модели (см. «Модель и кэш»)
     instructions.md      роль, правила, запреты (по agent.md)
     knowledge.ts         сборка блока знаний (по knowledge.md), детерминированная
-    tools/               инструменты агента, по файлу на инструмент
+    tools/               инструменты агента, по файлу на инструмент; index.ts собирает набор для разговора
     run-agent.ts         ход агента, не зависящий от канала: история → streamText → результат
+    testing/             mock-модель для тестов (MockLanguageModelV4 из ai/test)
   conversations/         разговоры и сообщения: репозиторий SQLite, статусы active/handoff
   cart/
     pricing.ts           ЧИСТАЯ функция расчёта корзины: позиции, акции, доставка, итог в центах
     cart-repository.ts   корзина разговора в SQLite
   checkout/              Stripe: создание Checkout Session, fulfillCheckout(sessionId)
   channels/
-    web/                 cookie посетителя, виджет чата, панель корзины
+    web/                 chat-handler.ts (логика API чата), visitor.ts (cookie), chat-widget.tsx; панель корзины — слайс 3
     instagram/           проверка подписи, разбор вебхука, отправка сообщений, обрезка до 1000 байт
   app/
     api/chat/route.ts               чат сайта (стрим)
@@ -44,7 +47,9 @@ src/
     api/stripe/webhook/route.ts     вебхук Stripe
     api/instagram/webhook/route.ts  вебхук Instagram (GET — проверка, POST — сообщения)
     checkout/success/page.tsx       страница успеха, сама проверяет оплату
-    manager/                        список передач менеджеру (пароль из .env)
+    manager/                        список передач менеджеру, ответ, «Вернуть агенту» (server actions)
+  manager/basic-auth.ts  проверка пароля менеджера (proxy и server actions)
+scripts/                 knowledge-tokens.ts и eval.ts (запуск через tsx)
 ```
 
 Правила зависимостей:
@@ -59,17 +64,20 @@ src/
 
 Схема-ориентир; точные столбцы фиксирует слайс, который создаёт таблицу.
 
-| Таблица            | Слайс | Ключевые поля                                                                                                                                                      |
-| ------------------ | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `conversations`    | 2     | `id`, `channel` (`web`/`instagram`), `external_id` (cookie или IGSID, уникален в канале), `status` (`active`/`handoff`), `handoff_reason`, `handoff_summary`, даты |
-| `messages`         | 2     | `id`, `conversation_id`, `role` (`user`/`assistant`/`manager`), содержимое (JSON частей сообщения UI), `created_at`                                                |
-| `cart_items`       | 3     | `conversation_id`, `sku`, `color_id`, `quantity`; уникальны `(conversation_id, sku, color_id)`                                                                     |
-| `carts`            | 3     | `conversation_id`, `delivery_method`, `promo_code`                                                                                                                 |
-| `orders`           | 3     | `id`, `conversation_id`, `stripe_session_id` (уникален), снимок позиций и расчёта (JSON), `amount_cents`, `status` (`pending`/`paid`), `paid_at`                   |
-| `stripe_events`    | 3     | `event_id` (первичный ключ) — уже обработанные события                                                                                                             |
-| `instagram_events` | 4     | `message_mid` (первичный ключ) — уже обработанные входящие сообщения                                                                                               |
+| Таблица            | Слайс | Ключевые поля                                                                                                                                                                                                                                        |
+| ------------------ | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `conversations`    | 2     | `id` (UUID), `channel` (`web`/`instagram`), `external_id` (cookie или IGSID, уникален в канале), `status` (`active`/`handoff`), `handoff_reason` (`return`/`complaint`/`human`/`other`), `handoff_summary`, `handoff_at`, `created_at`, `updated_at` |
+| `messages`         | 2     | `seq` (порядок), `id` (id сообщения UI), `conversation_id`, `role` (`user`/`assistant`/`manager`), `parts` (JSON частей `UIMessage`, текстом — порядок ключей сохраняется для кэша), `created_at`                                                    |
+| `cart_items`       | 3     | `conversation_id`, `sku`, `color_id`, `quantity`; уникальны `(conversation_id, sku, color_id)`                                                                                                                                                       |
+| `carts`            | 3     | `conversation_id`, `delivery_method`, `promo_code`                                                                                                                                                                                                   |
+| `orders`           | 3     | `id`, `conversation_id`, `stripe_session_id` (уникален), снимок позиций и расчёта (JSON), `amount_cents`, `status` (`pending`/`paid`), `paid_at`                                                                                                     |
+| `stripe_events`    | 3     | `event_id` (первичный ключ) — уже обработанные события                                                                                                                                                                                               |
+| `instagram_events` | 4     | `message_mid` (первичный ключ) — уже обработанные входящие сообщения                                                                                                                                                                                 |
 
-Файл базы — `DATABASE_PATH` (по умолчанию `data/orchard.db`). Тесты используют базу в памяти.
+Файл базы — `DATABASE_PATH` (по умолчанию `data/orchard.db`, в `.gitignore`). Тесты используют базу в памяти.
+Миграции — файлы `src/db/migrations/NNN_name.sql`, применяются по порядку при первом обращении к базе, каждая один раз
+(учёт в таблице `schema_migrations`). Путь к миграциям считается от корня проекта (`process.cwd()`): в слайсе 5
+каталог `src/db/migrations` нужно положить в образ.
 
 ## Модель и кэш
 
@@ -77,11 +85,15 @@ src/
 
 ```ts
 // src/agent/model.ts
-export const model = google("gemini-3.8-flash");
-// export const model = anthropic("claude-sonnet-5-5");
+const models = {
+  gemini: google("gemini-3.8-flash"),
+  claude: anthropic("claude-sonnet-5-5"),
+};
+export const model = models.gemini; // ← models.claude
 ```
 
-Смена модели — правка этой строки и ключа в `.env`. Остальной код от провайдера не зависит: опции кэша
+Обе модели объявлены сразу, чтобы оба провайдера были в коде (иначе линтер и Knip ругаются на неиспользуемый
+импорт и пакет). Смена модели — правка последней строки и ключа в `.env`. Остальной код от провайдера не зависит: опции кэша
 задаются для обоих провайдеров сразу (провайдер игнорирует чужие `providerOptions`).
 
 Не путать: у прямого провайдера id `claude-sonnet-5-5` (через дефис). Строка вида `anthropic/claude-sonnet-5.5`
@@ -96,7 +108,15 @@ messages: последние 20 сообщений разговора
 tools: инструменты агента (набор и порядок фиксированы)
 ```
 
+- В AI SDK 7 системная часть передаётся опцией `instructions` (бывший `system`): массив из двух системных сообщений,
+  первое — блок знаний с `providerOptions.anthropic.cacheControl`, второе — динамика. Системные сообщения внутри
+  `messages` AI SDK 7 по умолчанию отклоняет.
 - `streamText` с `stopWhen: isStepCount(5)` (в AI SDK 7 функция называется `isStepCount`, в 6 — `stepCountIs`).
+- После `handoff_to_manager` `prepareStep` ставит `toolChoice: "none"`: агент только прощается одной фразой.
+- Пределы хода: `maxRetries: 1`, таймаут 30 с на первый кусок ответа и 60 с на весь ход. Таймаут прерывает стрим
+  (`abort`), обработчик сайта превращает его в понятную ошибку клиенту. Без пределов клиент ждал ответа перегруженного
+  Gemini минутами: AI SDK ждёт по `retry-after` до 60 с между повторами.
+- Размышления модели минимальные: `anthropic.effort: "low"`, `google.thinkingConfig.thinkingLevel: "low"`.
 - Ответ сайта: `createUIMessageStreamResponse({ stream: toUIMessageStream({ stream: result.stream }) })`;
   `result.toUIMessageStreamResponse()` в 7 устарел.
 - Клиент: `useChat` из `@ai-sdk/react`.
@@ -132,13 +152,20 @@ Google. Это **открытый вопрос владельцу** (см. ни�
 
 1. Виджет (`useChat`) шлёт сообщение в `POST /api/chat`. Посетитель определяется cookie `orchard_visitor`
    (httpOnly, случайный UUID, ставится при первом сообщении).
-2. Роут находит или создаёт разговор `web` + cookie. Если статус `handoff` — агент не вызывается, ответ:
-   «Разговор у менеджера».
+2. Роут находит или создаёт разговор `web` + cookie и сохраняет сообщение клиента. Если статус `handoff` — агент
+   не вызывается, ответ `202 { "status": "handoff" }`. Виджет знает статус (из `GET /api/chat` или по результату
+   `handoff_to_manager` в стриме) и в этом режиме отправляет сообщения обычным `fetch`, а не через `useChat`.
+   Виджет шлёт только новое сообщение (`prepareSendMessagesRequest`), историю сервер берёт из базы.
 3. `run-agent` собирает запрос (блок знаний + динамика + история + инструменты) и стримит ответ.
 4. Инструменты выполняются на сервере. `show_product_photo` возвращает название, цвет и URL фото из `catalog` —
    виджет рисует карточку.
 5. Сообщения клиента и агента сохраняются в `messages`.
-6. Ограничения: сообщение клиента до 1 000 символов, не больше 20 сообщений в минуту на посетителя.
+6. Ограничения: сообщение клиента до 1 000 символов, не больше 20 сообщений в минуту на посетителя (считаются
+   сохранённые сообщения клиента в базе за последние 60 с; ответ 429). Ошибки модели (лимит ключа, перегрузка,
+   нет ключа, таймаут) приходят клиенту понятным текстом в стриме, подробности — в лог сервера.
+7. `GET /api/chat` отдаёт историю и статус разговора по cookie: виджет загружает её при открытии страницы и раз
+   в 5 секунд, пока разговор у менеджера. Ответ менеджера в истории — сообщение `assistant` с
+   `metadata.author = "manager"`; модель видит его с пометкой «[Ответ менеджера магазина]».
 
 ### Корзина и оплата (слайс 3)
 
@@ -192,8 +219,10 @@ Google. Это **открытый вопрос владельцу** (см. ни�
 
 1. `handoff_to_manager(reason, summary)` ставит разговору `status = handoff`, причину и краткое описание.
 2. Агент отвечает одной фразой и в разговоре больше не отвечает.
-3. Страница `/manager` (Basic Auth, пароль `MANAGER_PASSWORD`): список разговоров в `handoff`, переписка, поле ответа
-   и кнопка «Вернуть агенту».
+3. Страница `/manager` (Basic Auth, пароль `MANAGER_PASSWORD`, имя пользователя любое): список разговоров в
+   `handoff` с причиной, переписка, поле ответа и кнопка «Вернуть агенту». Пароль проверяет `src/proxy.ts` и ещё раз
+   каждый server action. Без `MANAGER_PASSWORD` страница отвечает 503, а не открывается всем. Страница не
+   обновляется сама: менеджер жмёт «Обновить».
 4. Ответ менеджера сохраняется с ролью `manager`. На сайте виджет, пока разговор у менеджера, раз в 5 секунд
    подтягивает новые сообщения. В Instagram ответ уходит через Send API (слайс 4); менеджер может отвечать и прямо
    из приложения Instagram.
@@ -202,21 +231,22 @@ Google. Это **открытый вопрос владельцу** (см. ни�
 
 Все — в `.env` (не коммитится), шаблон без значений — `.env.example`.
 
-| Переменная                     | Слайс                      | Что это                                                                                                |
-| ------------------------------ | -------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `GOOGLE_GENERATIVE_AI_API_KEY` | 2                          | ключ Gemini из Google AI Studio (бесплатный)                                                           |
-| `ANTHROPIC_API_KEY`            | 2 (при переходе на Claude) | ключ Claude API                                                                                        |
-| `DATABASE_PATH`                | 2                          | путь к файлу SQLite, по умолчанию `data/orchard.db`                                                    |
-| `STORE_TIMEZONE`               | 2                          | часовой пояс магазина для сроков доставки, например `America/New_York`                                 |
-| `MANAGER_PASSWORD`             | 2                          | пароль страницы `/manager`                                                                             |
-| `PUBLIC_BASE_URL`              | 3                          | публичный адрес сайта: `http://localhost:3000` локально, адрес туннеля для Instagram, домен на сервере |
-| `STRIPE_SECRET_KEY`            | 3                          | тестовый секретный ключ `sk_test_…`                                                                    |
-| `STRIPE_WEBHOOK_SECRET`        | 3                          | `whsec_…` из `stripe listen` локально или из Dashboard на сервере                                      |
-| `META_APP_SECRET`              | 4                          | App Secret приложения Meta, для проверки подписи                                                       |
-| `INSTAGRAM_VERIFY_TOKEN`       | 4                          | любая строка, та же в настройках вебхука Meta                                                          |
-| `INSTAGRAM_ACCESS_TOKEN`       | 4                          | токен системного пользователя с `instagram_basic`, `instagram_manage_messages`                         |
-| `INSTAGRAM_ACCOUNT_ID`         | 4                          | id Instagram-аккаунта бизнеса                                                                          |
-| `DOMAIN`                       | 5                          | домен сервера для Caddy                                                                                |
+| Переменная                     | Слайс                      | Что это                                                                                                  |
+| ------------------------------ | -------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | 2                          | ключ Gemini из Google AI Studio (бесплатный)                                                             |
+| `ANTHROPIC_API_KEY`            | 2 (при переходе на Claude) | ключ Claude API                                                                                          |
+| `DATABASE_PATH`                | 2                          | путь к файлу SQLite, по умолчанию `data/orchard.db`                                                      |
+| `STORE_TIMEZONE`               | 2                          | часовой пояс магазина для сроков доставки, по умолчанию `America/New_York`                               |
+| `EVAL_RPM`                     | 2 (только `npm run eval`)  | предел запросов к модели в минуту при eval; по умолчанию 5 для Gemini (бесплатный ключ), 0 — без предела |
+| `MANAGER_PASSWORD`             | 2                          | пароль страницы `/manager`                                                                               |
+| `PUBLIC_BASE_URL`              | 3                          | публичный адрес сайта: `http://localhost:3000` локально, адрес туннеля для Instagram, домен на сервере   |
+| `STRIPE_SECRET_KEY`            | 3                          | тестовый секретный ключ `sk_test_…`                                                                      |
+| `STRIPE_WEBHOOK_SECRET`        | 3                          | `whsec_…` из `stripe listen` локально или из Dashboard на сервере                                        |
+| `META_APP_SECRET`              | 4                          | App Secret приложения Meta, для проверки подписи                                                         |
+| `INSTAGRAM_VERIFY_TOKEN`       | 4                          | любая строка, та же в настройках вебхука Meta                                                            |
+| `INSTAGRAM_ACCESS_TOKEN`       | 4                          | токен системного пользователя с `instagram_basic`, `instagram_manage_messages`                           |
+| `INSTAGRAM_ACCOUNT_ID`         | 4                          | id Instagram-аккаунта бизнеса                                                                            |
+| `DOMAIN`                       | 5                          | домен сервера для Caddy                                                                                  |
 
 ## Запуск локально (без Docker)
 
@@ -233,3 +263,8 @@ cloudflared tunnel --url http://localhost:3000                # слайс 4, п
    гарантирован только на Claude. Принять так или делать явный кэш Gemini (сложнее и может не работать на
    бесплатном ключе)?
 2. **Сервер для слайса 5:** какой VPS и домен. Без них слайс 5 можно подготовить, но не выкатить.
+3. **Бесплатный Gemini не тянет приёмку.** Бесплатный ключ пускает к `gemini-3.8-flash` **5 запросов в минуту и
+   20 в сутки** (ответ 429 `generate_content_free_tier_requests`, замер 2026-12-17), а при нагрузке Google отвечает 503
+   и десятками секунд задержки. `npm run eval` — около 40 запросов, поэтому на бесплатном ключе он не проходит даже
+   за сутки. Нужно решение владельца: платный ключ Gemini (тариф с биллингом) или переход на Claude Sonnet 5.5
+   (`ANTHROPIC_API_KEY`, пункт 12 слайса 2).

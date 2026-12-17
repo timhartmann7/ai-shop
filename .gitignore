@@ -43,3 +43,7 @@ next-env.d.ts
 
 # проверочные скриншоты
 /screenshots
+
+# база SQLite (DATABASE_PATH)
+/data/*.db
+/data/*.db-*

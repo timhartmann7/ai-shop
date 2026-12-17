@@ -19,6 +19,19 @@ npm run dev
 
 Откройте http://localhost:3000. Сборка для продакшена: `npm run build`, затем `npm start`.
 
+### ИИ-продавец
+
+Скопируйте `.env.example` в `.env` и задайте `GOOGLE_GENERATIVE_AI_API_KEY` (бесплатный ключ из
+[Google AI Studio](https://aistudio.google.com/apikey)) и `MANAGER_PASSWORD`. Кнопка чата — в правом нижнем углу
+любой страницы; разговоры, переданные человеку, — на http://localhost:3000/manager (Basic Auth, имя любое, пароль из
+`MANAGER_PASSWORD`). База SQLite создаётся в `data/orchard.db` при первом обращении.
+
+- `npm run knowledge:tokens` — точный размер блока знаний в токенах через API провайдера.
+- `npm run eval` — сценарии агента на настоящей модели (тратит запросы; бесплатный ключ Gemini пускает 5 в минуту,
+  поэтому прогон идёт около 10 минут).
+
+Модель выбирается одной строкой в `src/agent/model.ts`.
+
 ### Проверки
 
 ```bash
@@ -37,11 +50,18 @@ commitlint по [Conventional Commits](https://www.conventionalcommits.org/) (`f
 ```
 data/
   catalog.json        каталог: товары, цвета, варианты, цены, наличие
-  delivery.md         демо-условия доставки (знания для будущего продавца)
-  discounts.md        демо-акции (знания для будущего продавца)
+  delivery.md         демо-условия доставки (знания продавца)
+  discounts.md        демо-акции (знания продавца)
+  tone-of-voice.md    tone of voice продавца, попадает в промпт дословно
 public/products/      фото товаров: <slug>/<id цвета>.webp, источники в SOURCES.md
 src/
   config/store.ts     название магазина, подзаголовок и дисклеймер — переименовать магазин можно здесь
+  config/env.ts       переменные окружения с проверкой zod
+  db/                 подключение к SQLite и SQL-миграции
+  conversations/      разговоры и сообщения, статус передачи менеджеру
+  agent/              ИИ-продавец: модель, инструкции, блок знаний, инструменты, ход агента
+  channels/web/       чат на сайте: обработчик API, cookie посетителя, виджет
+  manager/            Basic Auth страницы менеджера
   domain/             предметная область: Money, Product, ProductVariant, Category
   catalog/            чтение каталога: интерфейс репозитория, JSON-репозиторий, сервис Catalog
   components/         компоненты витрины
@@ -50,6 +70,10 @@ src/
     product/[slug]/page.tsx          страница товара при прямом заходе и обновлении
     @modal/(.)product/[slug]/page.tsx  та же карточка в модальном окне поверх витрины
     not-found.tsx                    страница 404
+    api/chat/route.ts                API чата: история (GET) и сообщения (POST, стрим)
+    manager/page.tsx                 разговоры, переданные менеджеру
+  proxy.ts            Basic Auth перед /manager
+scripts/              npm run knowledge:tokens и npm run eval
 ```
 
 Карточка товара открывается модальным окном при переходе с витрины (перехват маршрута и параллельный слот `@modal`).

@@ -22,6 +22,19 @@ npm run dev
 
 Open http://localhost:3000. Production build: `npm run build`, then `npm start`.
 
+### AI sales assistant
+
+Copy `.env.example` to `.env` and set `GOOGLE_GENERATIVE_AI_API_KEY` (a free key from
+[Google AI Studio](https://aistudio.google.com/apikey)) and `MANAGER_PASSWORD`. The chat button is in the bottom
+right corner of every page; conversations handed off to a human are at http://localhost:3000/manager (Basic Auth,
+any user name, password from `MANAGER_PASSWORD`). The SQLite database is created at `data/orchard.db` on first use.
+
+- `npm run knowledge:tokens` — exact size of the knowledge block in tokens, via the provider API.
+- `npm run eval` — agent scenarios against the real model (uses API requests; the free Gemini key allows 5 per
+  minute, so the run takes about 10 minutes).
+
+The model is chosen by one line in `src/agent/model.ts`.
+
 ### Checks
 
 ```bash
@@ -40,11 +53,18 @@ commit message against [Conventional Commits](https://www.conventionalcommits.or
 ```
 data/
   catalog.json        catalog: products, colors, variants, prices, stock
-  delivery.md         demo delivery terms (knowledge for the future sales assistant)
-  discounts.md        demo promotions (knowledge for the future sales assistant)
+  delivery.md         demo delivery terms (assistant knowledge)
+  discounts.md        demo promotions (assistant knowledge)
+  tone-of-voice.md    the assistant's tone of voice, goes into the prompt verbatim
 public/products/      product photos: <slug>/<color id>.webp, sources in SOURCES.md
 src/
   config/store.ts     store name, subtitle and disclaimer: rename the store here
+  config/env.ts       environment variables checked with zod
+  db/                 SQLite connection and SQL migrations
+  conversations/      conversations and messages repository, handoff status
+  agent/              AI assistant: model, instructions, knowledge block, tools, one agent turn
+  channels/web/       site chat: API handler, visitor cookie, chat widget
+  manager/            Basic Auth for the manager page
   domain/             domain model: Money, Product, ProductVariant, Category
   catalog/            catalog access: repository interface, JSON repository, Catalog service
   components/         storefront components
@@ -53,6 +73,10 @@ src/
     product/[slug]/page.tsx            product page on direct visit and reload
     @modal/(.)product/[slug]/page.tsx  the same product card in a modal over the storefront
     not-found.tsx                      404 page
+    api/chat/route.ts                  site chat API: history (GET) and messages (POST, streaming)
+    manager/page.tsx                   conversations handed off to a human
+  proxy.ts            Basic Auth in front of /manager
+scripts/              npm run knowledge:tokens and npm run eval
 ```
 
 The product card opens in a modal when you navigate from the storefront (an intercepting route plus the `@modal`

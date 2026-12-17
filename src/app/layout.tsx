@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { ChatWidget } from "@/channels/web/chat-widget";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { STORE } from "@/config/store";
@@ -27,6 +28,7 @@ export default function RootLayout({ children, modal }: RootLayoutProps) {
         <main>{children}</main>
         <SiteFooter />
         {modal}
+        <ChatWidget />
       </body>
     </html>
   );

@@ -1,10 +1,12 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": ["scripts/*.ts"],
   "next": {
     "entry": [
       "next.config.ts",
+      "src/proxy.ts",
       "src/app/**/{page,layout,default,template,loading,error,global-error,not-found,route}.{ts,tsx}"
     ]
   },
-  "project": ["src/**/*.{ts,tsx}"]
+  "project": ["src/**/*.{ts,tsx}", "scripts/**/*.ts"]
 }
