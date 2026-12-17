@@ -1,87 +1,93 @@
-# Orchard · Техника Apple
+# Orchard · Apple Tech Store
 
-Демо-магазин для гайда s6ptember. Обычная витрина на Next.js: iPhone, Mac и аксессуары с ценами, цветами
-и наличием по каждой конфигурации. В гайде поверх неё в этой же папке собирается ИИ-продавец: чат на Vercel AI SDK,
-корзина, оплата через Stripe и Instagram. Поэтому здесь пока нет ни корзины, ни кнопки «Купить»: покупать будем через чат.
+**English** · [Русский](README.ru.md)
 
-Orchard не связан с Apple Inc. Это учебный проект, iPhone, MacBook и другие товарные знаки принадлежат Apple Inc.
+A demo store for the s6ptember guide. A plain Next.js storefront: iPhone, Mac and accessories with prices, colors
+and stock for every configuration. In the guide, an AI sales assistant is built on top of it in this same folder:
+a chat on the Vercel AI SDK, a cart, Stripe checkout and Instagram. That is why there is no cart or "Buy" button yet:
+purchases will go through the chat.
 
-## Запуск
+The storefront UI is in Russian, prices are in US dollars.
 
-Нужен Node.js 22.
+Orchard is not affiliated with Apple Inc. This is an educational project; iPhone, MacBook and other trademarks belong to Apple Inc.
+
+## Getting started
+
+Requires Node.js 22.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Откройте http://localhost:3000. Сборка для продакшена: `npm run build`, затем `npm start`.
+Open http://localhost:3000. Production build: `npm run build`, then `npm start`.
 
-## Структура
+## Structure
 
 ```
 data/
-  catalog.json        каталог: товары, цвета, варианты, цены, наличие
-  delivery.md         демо-условия доставки (знания для будущего продавца)
-  discounts.md        демо-акции (знания для будущего продавца)
-public/products/      фото товаров: <slug>/<id цвета>.webp, источники в SOURCES.md
+  catalog.json        catalog: products, colors, variants, prices, stock
+  delivery.md         demo delivery terms (knowledge for the future sales assistant)
+  discounts.md        demo promotions (knowledge for the future sales assistant)
+public/products/      product photos: <slug>/<color id>.webp, sources in SOURCES.md
 src/
-  config/store.ts     название магазина, подзаголовок и дисклеймер — переименовать магазин можно здесь
-  domain/             предметная область: Money, Product, ProductVariant, Category
-  catalog/            чтение каталога: интерфейс репозитория, JSON-репозиторий, сервис Catalog
-  components/         компоненты витрины
-  app/                маршруты Next.js (App Router)
-    page.tsx                         главная: hero и разделы iPhone, Mac, Аксессуары
-    product/[slug]/page.tsx          страница товара при прямом заходе и обновлении
-    @modal/(.)product/[slug]/page.tsx  та же карточка в модальном окне поверх витрины
-    not-found.tsx                    страница 404
+  config/store.ts     store name, subtitle and disclaimer: rename the store here
+  domain/             domain model: Money, Product, ProductVariant, Category
+  catalog/            catalog access: repository interface, JSON repository, Catalog service
+  components/         storefront components
+  app/                Next.js routes (App Router)
+    page.tsx                           home: hero and the iPhone, Mac and Accessories sections
+    product/[slug]/page.tsx            product page on direct visit and reload
+    @modal/(.)product/[slug]/page.tsx  the same product card in a modal over the storefront
+    not-found.tsx                      404 page
 ```
 
-Карточка товара открывается модальным окном при переходе с витрины (перехват маршрута и параллельный слот `@modal`).
-Если открыть ссылку `/product/<slug>` напрямую или обновить страницу, показывается полная страница товара.
+The product card opens in a modal when you navigate from the storefront (an intercepting route plus the `@modal`
+parallel slot). If you open `/product/<slug>` directly or reload the page, you get the full product page.
 
-## Предметная область
+## Domain model
 
-| Класс | Что делает |
+| Class | What it does |
 |---|---|
-| `Money` | Сумма в центах и валюта. `format()` выводит цену для русского интерфейса: `$1 099`. |
-| `ProductVariant` | Вариант товара: `sku`, подпись («256 ГБ» или конфигурация Mac), цена `Money`, `inStock`. |
-| `Product` | Товар: `id`, `slug`, категория, название, слоган, описание, характеристики, цвета и варианты. Методы: `startingPrice()`, `isAvailable()`, `colorImage(colorId)`. |
-| `Category` | Тип категории (`iphone`, `mac`, `accessories`) и названия для интерфейса в `CATEGORY_NAMES`. |
+| `Money` | An amount in cents plus a currency. `format()` renders the price for the Russian UI: `$1 099`. |
+| `ProductVariant` | A product variant: `sku`, a label ("256 ГБ" or a Mac configuration), a `Money` price, `inStock`. |
+| `Product` | A product: `id`, `slug`, category, name, tagline, description, specs, colors and variants. Methods: `startingPrice()`, `isAvailable()`, `colorImage(colorId)`. |
+| `Category` | The category type (`iphone`, `mac`, `accessories`) and UI names in `CATEGORY_NAMES`. |
 
-Слой каталога:
+Catalog layer:
 
-- `CatalogRepository` — интерфейс источника товаров (`findAll()`); сейчас это файл, потом можно подставить базу.
-- `JsonCatalogRepository` — читает `data/catalog.json`, проверяет его схемой zod и превращает в доменные объекты.
-  Битый файл, повторяющийся `id`, `slug` или `sku` останавливают приложение с понятной ошибкой.
-- `Catalog` — сервис, через который идут все чтения: `all()`, `byCategory()`, `bySlug()`. Поиск и выбор товара по номеру добавит ИИ-интеграция, когда они понадобятся агенту.
-  Экземпляр создаётся в `src/catalog/index.ts` и импортируется как `catalog`.
+- `CatalogRepository` is the interface for the product source (`findAll()`). Today it is a file; a database can replace it later.
+- `JsonCatalogRepository` reads `data/catalog.json`, validates it with a zod schema and turns it into domain objects.
+  A broken file or a duplicate `id`, `slug` or `sku` stops the app with a clear error.
+- `Catalog` is the service every read goes through: `all()`, `byCategory()`, `bySlug()`. Search and picking a product
+  by number will be added by the AI integration when the agent needs them.
+  The instance is created in `src/catalog/index.ts` and imported as `catalog`.
 
-Компоненты не читают JSON напрямую: серверные компоненты берут товары у `catalog` (карточку по адресу находит
-`ProductDetailLoader`), а клиентский `ProductConfigurator` получает готовые цены строками и хранит только
-выбранный цвет и вариант.
+Components never read the JSON directly: server components get products from `catalog` (`ProductDetailLoader` finds
+the card by its URL), and the client `ProductConfigurator` receives ready-made price strings and only keeps
+the selected color and variant.
 
-## Данные
+## Data
 
-`data/catalog.json` — текущая линейка Apple в США на 5 декабря 2026 года: все iPhone и MacBook, которые продаются
-на apple.com, и 9 аксессуаров. Цены — официальные цены apple.com/shop в долларах без привязки к оператору, в центах
-(`priceCents`). Три позиции помечены `"inStock": false`, чтобы показать «Нет в наличии».
+`data/catalog.json` is Apple's current US lineup as of December 5, 2026: every iPhone and MacBook sold
+on apple.com, plus 9 accessories. Prices are the official apple.com/shop prices in US dollars, carrier-unlocked,
+stored in cents (`priceCents`). Three items are marked `"inStock": false` to show the "out of stock" state.
 
-Идентификаторы:
+Identifiers:
 
-- `id` товара — постоянный ключ в kebab-case (`iphone-18-pro`). `slug` — часть адреса страницы, сейчас совпадает с `id`.
-- `sku` варианта — `id` товара плюс параметр варианта: `iphone-18-pro-256gb`, `macbook-air-13-m5-16gb-512gb`.
-  У товаров с одним вариантом `sku` совпадает с `id`.
-- Цвет — отдельный `id` внутри товара (`glacier`, в `sku` не входит). Позиция для покупки — пара `sku` + `id` цвета.
-  Наличие задаётся на уровне варианта.
+- A product `id` is a permanent kebab-case key (`iphone-18-pro`). The `slug` is the page URL part and currently equals the `id`.
+- A variant `sku` is the product `id` plus the variant parameter: `iphone-18-pro-256gb`, `macbook-air-13-m5-16gb-512gb`.
+  For single-variant products the `sku` equals the `id`.
+- A color has its own `id` inside the product (`glacier`) and is not part of the `sku`. A purchasable item is an `sku` + color `id` pair.
+  Stock is set per variant.
 
-Оговорки по данным:
+Data caveats:
 
-- iPhone 17 и iPhone 16 указаны по цене без активации у оператора ($929 и $829). Со скидкой оператора Apple показывает $899 и $799.
-- У MacBook указаны стандартные конфигурации со страниц покупки. Конфигурации на заказ (больше памяти, nano-texture) не включены.
-- Вес MacBook Pro PROLED XDR Apple даёт в фунтах (3,0 и 4,0 lb), в каталоге он переведён в килограммы примерно.
-- Оттенки кружков цвета (`hex`) подобраны на глаз по фото, это не официальные значения.
-- Характеристики сокращены до главного: экран, чип, камера, аккумулятор, вес.
+- iPhone 17 and iPhone 16 are listed at the price without carrier activation ($929 and $829). With carrier activation Apple shows $899 and $799.
+- MacBooks are listed in the standard configurations from the buy pages. Build-to-order configurations (more memory, nano-texture) are not included.
+- Apple gives the MacBook Pro PROLED XDR weight in pounds (3.0 and 4.0 lb); the catalog converts it to kilograms approximately.
+- The color dot shades (`hex`) were picked by eye from the photos and are not official values.
+- Specs are trimmed to the essentials: display, chip, camera, battery, weight.
 
-`data/delivery.md` и `data/discounts.md` — демо-условия доставки и акций. Их будет читать ИИ-продавец, чтобы отвечать
-на вопросы о доставке и скидках.
+`data/delivery.md` and `data/discounts.md` are demo delivery and promotion terms. The AI sales assistant will read them
+to answer questions about delivery and discounts.
