@@ -47,12 +47,12 @@ parallel slot). If you open `/product/<slug>` directly or reload the page, you g
 
 ## Domain model
 
-| Class | What it does |
-|---|---|
-| `Money` | An amount in cents plus a currency. `format()` renders the price for the Russian UI: `$1 099`. |
-| `ProductVariant` | A product variant: `sku`, a label ("256 ГБ" or a Mac configuration), a `Money` price, `inStock`. |
-| `Product` | A product: `id`, `slug`, category, name, tagline, description, specs, colors and variants. Methods: `startingPrice()`, `isAvailable()`, `colorImage(colorId)`. |
-| `Category` | The category type (`iphone`, `mac`, `accessories`) and UI names in `CATEGORY_NAMES`. |
+| Class            | What it does                                                                                                                                                   |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Money`          | An amount in cents plus a currency. `format()` renders the price for the Russian UI: `$1 099`.                                                                 |
+| `ProductVariant` | A product variant: `sku`, a label ("256 ГБ" or a Mac configuration), a `Money` price, `inStock`.                                                               |
+| `Product`        | A product: `id`, `slug`, category, name, tagline, description, specs, colors and variants. Methods: `startingPrice()`, `isAvailable()`, `colorImage(colorId)`. |
+| `Category`       | The category type (`iphone`, `mac`, `accessories`) and UI names in `CATEGORY_NAMES`.                                                                           |
 
 Catalog layer:
 

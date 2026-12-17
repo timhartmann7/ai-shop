@@ -69,7 +69,6 @@ export class Product {
     return this.variants.some((variant) => variant.inStock);
   }
 
-
   colorImage(colorId: string): string {
     if (!this.colors.some((color) => color.id === colorId)) {
       throw new Error(`Product ${this.id}: нет цвета ${colorId}`);
