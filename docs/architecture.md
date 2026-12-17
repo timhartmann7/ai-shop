@@ -4,18 +4,18 @@
 
 ## Стек
 
-| Что              | Чем                                                                                                                                 | Примечание                                                          |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Рантайм          | Node.js 22+                                                                                                                         | AI SDK 7 требует Node 22+ и поставляется только как ESM             |
-| Веб              | Next.js 16.5 (App Router), React 19.3, TypeScript strict                                                                            | уже в проекте; документация версии — `node_modules/next/dist/docs/` |
-| Валидация        | zod 4                                                                                                                               | уже в проекте                                                       |
-| ИИ               | Vercel AI SDK 7: `ai`, `@ai-sdk/react`, `@ai-sdk/google`, `@ai-sdk/anthropic`                                                       |                                                                     |
-| Модель           | Gemini Flash-Lite (`gemini-3.5-flash-lite`, бесплатный ключ); запасные: `gemini-3.8-flash`, Claude Sonnet 5.5 (`claude-sonnet-5-5`) | меняется одной строкой                                              |
-| База             | SQLite через `better-sqlite3`                                                                                                       | файл `data/orchard.db` (в `.gitignore`), миграции SQL-файлами       |
-| Оплата           | Stripe Checkout, тестовый режим, пакет `stripe`                                                                                     | локально вебхук через Stripe CLI                                    |
-| Instagram        | Instagram API with Unified Login (Meta Graph API)                                                                                   | вебхук с подписью, Send API                                         |
-| Тесты и качество | Vitest, ESLint, Prettier, Knip, commitlint, lefthook                                                                                | см. [quality.md](quality.md)                                        |
-| Сервер           | Docker + Docker Compose, Caddy для HTTPS                                                                                            | только в слайсе 5                                                   |
+| Что              | Чем                                                                                                                                                                  | Примечание                                                          |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Рантайм          | Node.js 22+                                                                                                                                                          | AI SDK 7 требует Node 22+ и поставляется только как ESM             |
+| Веб              | Next.js 16.5 (App Router), React 19.3, TypeScript strict                                                                                                             | уже в проекте; документация версии — `node_modules/next/dist/docs/` |
+| Валидация        | zod 4                                                                                                                                                                | уже в проекте                                                       |
+| ИИ               | Vercel AI SDK 7: `ai`, `@ai-sdk/react`, `@ai-sdk/google`, `@ai-sdk/anthropic`                                                                                        |                                                                     |
+| Модель           | Gemini Flash-Lite (`gemini-3.1-flash-lite-preview`, бесплатный ключ); запасные: `gemini-3.5-flash-lite`, `gemini-3.8-flash`, Claude Sonnet 5.5 (`claude-sonnet-5-5`) | меняется одной строкой                                              |
+| База             | SQLite через `better-sqlite3`                                                                                                                                        | файл `data/orchard.db` (в `.gitignore`), миграции SQL-файлами       |
+| Оплата           | Stripe Checkout, тестовый режим, пакет `stripe`                                                                                                                      | локально вебхук через Stripe CLI                                    |
+| Instagram        | Instagram API with Unified Login (Meta Graph API)                                                                                                                    | вебхук с подписью, Send API                                         |
+| Тесты и качество | Vitest, ESLint, Prettier, Knip, commitlint, lefthook                                                                                                                 | см. [quality.md](quality.md)                                        |
+| Сервер           | Docker + Docker Compose, Caddy для HTTPS                                                                                                                             | только в слайсе 5                                                   |
 
 ## Модули
 
@@ -86,11 +86,12 @@ scripts/                 knowledge-tokens.ts и eval.ts (запуск через
 ```ts
 // src/agent/model.ts
 const models = {
+  geminiLitePreview: google("gemini-3.1-flash-lite-preview"),
   geminiLite: google("gemini-3.5-flash-lite"),
   gemini: google("gemini-3.8-flash"),
   claude: anthropic("claude-sonnet-5-5"),
 };
-export const model = models.geminiLite; // ← models.gemini или models.claude
+export const model = models.geminiLitePreview; // ← models.geminiLite, models.gemini или models.claude
 ```
 
 Обе модели объявлены сразу, чтобы оба провайдера были в коде (иначе линтер и Knip ругаются на неиспользуемый
@@ -264,7 +265,9 @@ cloudflared tunnel --url http://localhost:3000                # слайс 4, п
    гарантирован только на Claude. Принять так или делать явный кэш Gemini (сложнее и может не работать на
    бесплатном ключе)?
 2. **Сервер для слайса 5:** какой VPS и домен. Без них слайс 5 можно подготовить, но не выкатить.
-3. ~~Бесплатный Gemini не тянет приёмку~~ — **решено 2026-12-17:** владелец выбрал `gemini-3.5-flash-lite`. У
-   `gemini-3.8-flash` на бесплатном ключе 5 запросов в минуту и 20 в сутки (eval не проходит), у Flash-Lite — около
-   15 в минуту и 500 в сутки (по сторонним замерам; точное число — в AI Studio → Rate limit). Лимит считается для
-   каждой модели отдельно. Claude остаётся запасным вариантом одной строкой.
+3. ~~Бесплатный Gemini не тянет приёмку~~ — **решено 2026-12-17:** владелец выбрал Gemini Flash-Lite. У
+   `gemini-3.8-flash` на бесплатном ключе 5 запросов в минуту и 20 в сутки (eval не проходит). Основная модель —
+   `gemini-3.1-flash-lite-preview`: на нашем промпте не выводит клиенту рассуждения и отвечает за 1–2 с, а
+   `gemini-3.5-flash-lite` (около 15 в минуту и 500 в сутки) в 2 из 9 ответов писала разбор условий и id товаров.
+   Preview Google может убрать — тогда одна строка на `models.geminiLite`. Лимит считается для каждой модели
+   отдельно.

@@ -99,6 +99,23 @@ describe("POST /api/chat", () => {
     expect(conversations.find("web", VISITOR)).toBeDefined();
   });
 
+  it("сохраняет только ответ, без «рассуждений вслух» модели", async () => {
+    const { deps } = setup(
+      scriptedModel([
+        {
+          text: "Условия:\n- Клиент спрашивает про самовывоз.\nФормируем ответ:\nСамовывоз бесплатный.",
+        },
+      ]),
+    );
+    await readStream(
+      await handleChatPost(VISITOR, body("Самовывоз есть?"), deps),
+    );
+    const [, answer] = handleChatGet(VISITOR, deps).messages;
+    expect(answer!.parts.filter((part) => part.type === "text")).toEqual([
+      expect.objectContaining({ type: "text", text: "Самовывоз бесплатный." }),
+    ]);
+  });
+
   it("сохраняет карточку фото в истории", async () => {
     const { deps } = setup(
       scriptedModel([

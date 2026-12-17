@@ -17,6 +17,7 @@ import {
   type AgentTimeout,
   type AgentTurnLog,
 } from "@/agent/run-agent";
+import { cleanReplyText } from "@/agent/clean-reply";
 import { createAgentTools } from "@/agent/tools";
 import type { Catalog } from "@/catalog/catalog";
 import type {
@@ -201,14 +202,22 @@ export async function handleChatPost(
       return chatErrorMessage(error);
     },
     onEnd: ({ responseMessage }) => {
-      const parts = responseMessage.parts.filter(
-        (part) => part.type !== "step-start",
-      );
-      if (parts.length > 0) {
+      // В базу — только ответ клиенту, без «рассуждений вслух»: виджет после ответа берёт историю с сервера,
+      // а модель в следующих ходах не копирует испорченный формат.
+      const cleaned: UIMessage["parts"] = [];
+      for (const part of responseMessage.parts) {
+        if (part.type !== "text") {
+          cleaned.push(part);
+          continue;
+        }
+        const text = cleanReplyText(part.text);
+        if (text) cleaned.push({ ...part, text });
+      }
+      if (cleaned.some((part) => part.type !== "step-start")) {
         conversations.appendMessage(conversation.id, {
           id: responseMessage.id,
           role: "assistant",
-          parts: responseMessage.parts,
+          parts: cleaned,
         });
       }
     },

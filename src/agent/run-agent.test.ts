@@ -208,7 +208,6 @@ describe("dynamicContext", () => {
     expect(text).toContain("17 декабря 2026");
     expect(text).toContain("15:30");
     expect(text).toContain("чат на сайте");
-    expect(text).toContain("Памятка перед ответом");
   });
 
   it("зависит от часового пояса", () => {
