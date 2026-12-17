@@ -19,6 +19,19 @@ npm run dev
 
 Откройте http://localhost:3000. Сборка для продакшена: `npm run build`, затем `npm start`.
 
+### Проверки
+
+```bash
+npm run check
+```
+
+Одна команда по очереди запускает `typecheck` (tsc), `lint` (ESLint), `format:check` (Prettier), `knip`
+(неиспользуемый код) и `test` (Vitest) и падает на первой ошибке. Ключи и `.env` ей не нужны. Отформатировать код:
+`npm run format`. Тесты в режиме наблюдения: `npm run test:watch`.
+
+`npm install` ставит git-хуки (lefthook): перед коммитом запускается `npm run check`, сообщение коммита проверяет
+commitlint по [Conventional Commits](https://www.conventionalcommits.org/) (`fix: correct price format`).
+
 ## Структура
 
 ```

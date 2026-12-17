@@ -22,6 +22,19 @@ npm run dev
 
 Open http://localhost:3000. Production build: `npm run build`, then `npm start`.
 
+### Checks
+
+```bash
+npm run check
+```
+
+One command runs `typecheck` (tsc), `lint` (ESLint), `format:check` (Prettier), `knip` (unused code) and `test`
+(Vitest) in order and stops at the first failure. It needs no keys and no `.env`. Format the code with
+`npm run format`. Watch mode for tests: `npm run test:watch`.
+
+`npm install` sets up git hooks (lefthook): `npm run check` runs before every commit, and commitlint checks the
+commit message against [Conventional Commits](https://www.conventionalcommits.org/) (`fix: correct price format`).
+
 ## Structure
 
 ```
