@@ -1,0 +1,9 @@
+pre-commit:
+  commands:
+    check:
+      run: npm run check
+
+commit-msg:
+  commands:
+    commitlint:
+      run: npx --no -- commitlint --edit {1}

@@ -5,7 +5,16 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --max-warnings=0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "knip": "knip",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm run knip && npm test",
+    "prepare": "lefthook install"
   },
   "dependencies": {
     "next": "16.5.0",
@@ -14,9 +23,17 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/node": "^20",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@types/node": "^22.20.8",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "typescript": "^5"
+    "eslint": "^10.17.0",
+    "eslint-config-next": "^16.5.0",
+    "knip": "^6.56.2",
+    "lefthook": "^2.3.3",
+    "prettier": "^3.10.3",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   }
 }
