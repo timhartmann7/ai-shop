@@ -75,7 +75,7 @@ TTL кэша — **1 час**. Детали по провайдерам — в [
 
 - **Claude Sonnet 5.5:** явная точка кэша (`cacheControl` с `ttl: "1h"`) на системном сообщении с блоком знаний.
   Попадание видно по `usage.inputTokenDetails.cacheReadTokens`.
-- **Gemini Flash:** неявный кэш, включается сам, если блок знаний не меньше 4 096 токенов и стоит первым в запросе.
+- **Gemini (Flash и Flash-Lite):** неявный кэш, включается сам, если блок знаний не меньше 4 096 токенов и стоит первым в запросе.
   TTL задаёт Google, а не мы (открытый вопрос в architecture.md). Попадание видно по
   `providerMetadata.google.usageMetadata.cachedContentTokenCount`.
 

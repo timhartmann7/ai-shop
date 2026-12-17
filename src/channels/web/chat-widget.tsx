@@ -158,6 +158,9 @@ function ChatPanel() {
       onFinish: ({ message }) => {
         if (isHandoff(message)) {
           setMode("handoff");
+        } else {
+          // Разговор мог передать менеджеру код (страховка в run-agent) — статус берём с сервера.
+          void sync();
         }
       },
       onError: (error) => {

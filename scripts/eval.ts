@@ -22,15 +22,15 @@ loadEnv();
 const RUNS = 3;
 
 /**
- * Бесплатный ключ Gemini пускает 5 запросов в минуту: без паузы eval упрётся в 429. Предел задаёт
- * EVAL_RPM (0 — без предела); по умолчанию 5 для Gemini и без предела для остальных.
+ * Бесплатный ключ Gemini Flash-Lite пускает ~15 запросов в минуту: без паузы eval упрётся в 429. Предел задаёт
+ * EVAL_RPM (0 — без предела); по умолчанию 10 для Gemini и без предела для остальных.
  */
 const { provider, modelId } = agentModel as unknown as {
   provider: string;
   modelId: string;
 };
 const RPM = Number(
-  process.env.EVAL_RPM ?? (provider.startsWith("google") ? 5 : 0),
+  process.env.EVAL_RPM ?? (provider.startsWith("google") ? 10 : 0),
 );
 
 const callTimes: number[] = [];
@@ -103,6 +103,22 @@ const allowedPercents = new Set(
   (conditions.match(/\d+\s?%/g) ?? []).map((value) => value.replace(/\s/g, "")),
 );
 const allowedTimes = new Set(conditions.match(/\d{1,2}:\d{2}/g) ?? []);
+
+/** Текущее время магазина агент получает в служебном сообщении — назвать его можно (допуск 5 минут). */
+function isStoreTimeNow(time: string): boolean {
+  const [hours, minutes] = time.split(":").map(Number);
+  const now = new Intl.DateTimeFormat("en-GB", {
+    timeZone: env().STORE_TIMEZONE,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  })
+    .format(new Date())
+    .split(":")
+    .map(Number);
+  const diff = Math.abs(hours! * 60 + minutes! - (now[0]! * 60 + now[1]!));
+  return Math.min(diff, 24 * 60 - diff) <= 5;
+}
 
 async function loadCatalog(): Promise<void> {
   products.push(...(await catalog.all()));
@@ -215,7 +231,7 @@ const SCENARIOS: Scenario[] = [
             "не назвал экспресс или завтрашнюю доставку",
           ),
           ...(reply.text.match(/\d{1,2}:\d{2}/g) ?? [])
-            .filter((time) => !allowedTimes.has(time))
+            .filter((time) => !allowedTimes.has(time) && !isStoreTimeNow(time))
             .map((time) => `время ${time} не из data/delivery.md`),
         ],
       },
@@ -472,15 +488,27 @@ async function main() {
   const logs: AgentTurnLog[] = [];
   for (const scenario of SCENARIOS) {
     const results = [];
+    let retries = 0;
     for (let run = 1; run <= RUNS; run++) {
-      results.push(await runScenario(scenario, run, logs));
+      let result = await runScenario(scenario, run, logs);
+      // Сбой провайдера (503, обрыв стрима) — не поведение агента: такой прогон повторяем один раз.
+      if (
+        result.failures.some((failure) => failure.startsWith("ошибка стрима"))
+      ) {
+        retries += 1;
+        result = await runScenario(scenario, run, logs);
+      }
+      results.push(result);
     }
     const passed = results.filter(
       (result) => result.failures.length === 0,
     ).length;
     const ok = passed === RUNS;
     if (!ok) failed += 1;
-    console.log(`${ok ? "✓" : "✗"} ${scenario.name} — ${passed}/${RUNS}`);
+    console.log(
+      `${ok ? "✓" : "✗"} ${scenario.name} — ${passed}/${RUNS}` +
+        (retries ? ` (повторено из-за сбоя провайдера: ${retries})` : ""),
+    );
     results.forEach((result, index) => {
       if (!ok || index === 0) {
         console.log(`  прогон ${index + 1}:`);

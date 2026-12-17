@@ -167,6 +167,27 @@ describe("runAgent", () => {
     expect(text).toBe("Передаю разговор менеджеру, он ответит здесь же.");
   });
 
+  it("если агент пообещал передать менеджеру без инструмента, разговор передаёт код", async () => {
+    const { conversations, conversation } = await turn(
+      [{ text: "Понимаю. Передаю разговор менеджеру — он ответит здесь же." }],
+      [userMessage("Хочу вернуть заказ")],
+    );
+    expect(conversations.byId(conversation.id)).toMatchObject({
+      status: "handoff",
+      handoffReason: "other",
+      handoffSummary:
+        "Агент пообещал передать разговор менеджеру: Хочу вернуть заказ",
+    });
+  });
+
+  it("обычный ответ без обещания разговор не передаёт", async () => {
+    const { conversations, conversation } = await turn(
+      [{ text: "Менеджер магазина работает по будням, а я отвечу сейчас." }],
+      [userMessage("Кто мне ответит?")],
+    );
+    expect(conversations.byId(conversation.id)?.status).toBe("active");
+  });
+
   it("останавливается не позже чем через 5 шагов", async () => {
     const looping: ScriptedStep = {
       toolCalls: [
@@ -187,6 +208,7 @@ describe("dynamicContext", () => {
     expect(text).toContain("17 декабря 2026");
     expect(text).toContain("15:30");
     expect(text).toContain("чат на сайте");
+    expect(text).toContain("Памятка перед ответом");
   });
 
   it("зависит от часового пояса", () => {

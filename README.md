@@ -30,8 +30,7 @@ right corner of every page; conversations handed off to a human are at http://lo
 any user name, password from `MANAGER_PASSWORD`). The SQLite database is created at `data/orchard.db` on first use.
 
 - `npm run knowledge:tokens` — exact size of the knowledge block in tokens, via the provider API.
-- `npm run eval` — agent scenarios against the real model (uses API requests; the free Gemini key allows 5 per
-  minute, so the run takes about 10 minutes).
+- `npm run eval` — agent scenarios against the real model (uses about 40 requests of the key's daily quota).
 
 The model is chosen by one line in `src/agent/model.ts`.
 
