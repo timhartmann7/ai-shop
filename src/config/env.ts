@@ -37,6 +37,26 @@ const envSchema = z.object({
   ),
   STRIPE_SECRET_KEY: optional,
   STRIPE_WEBHOOK_SECRET: optional,
+  /** App ID приложения Meta (App settings → Basic): для обмена кода Unified Login на токен. */
+  META_APP_ID: optional,
+  /** App Secret приложения Meta: им Meta подписывает вебхук (`X-Hub-Signature-256`). */
+  META_APP_SECRET: optional,
+  /**
+   * Второй секрет для подписи — Instagram App Secret из «API setup with Instagram login». Документация Meta
+   * не говорит однозначно, каким секретом подписан вебхук, поэтому принимаем любой из двух.
+   */
+  INSTAGRAM_APP_SECRET: optional,
+  /** Любая строка: та же вписывается в Verify token вебхука в App Dashboard. */
+  INSTAGRAM_VERIFY_TOKEN: optional,
+  /** Токен доступа (системный пользователь Unified Login или токен из «Generate token»). */
+  INSTAGRAM_ACCESS_TOKEN: optional,
+  /** Id Instagram-аккаунта магазина; пусто — берётся из вебхука, а без него — `me`. */
+  INSTAGRAM_ACCOUNT_ID: optional,
+  /**
+   * Хост Graph API. Пусто — по токену: `IGAA…` (Instagram User token) → graph.instagram.com,
+   * иначе (Unified Login, системный пользователь) → graph.facebook.com.
+   */
+  INSTAGRAM_GRAPH_HOST: optional,
 });
 
 export type Env = z.infer<typeof envSchema>;
@@ -48,7 +68,9 @@ let cached: Env | undefined;
  * не нужны, не падает без .env (на этом держится `npm run check`).
  */
 export function env(): Env {
-  if (!cached) {
+  // В разработке .env правят при запущенном `next dev` (ключи Instagram, адрес туннеля): не кэшируем, чтобы
+  // новые значения подхватывались без перезапуска.
+  if (!cached || process.env.NODE_ENV === "development") {
     const result = envSchema.safeParse(process.env);
     if (!result.success) {
       throw new Error(

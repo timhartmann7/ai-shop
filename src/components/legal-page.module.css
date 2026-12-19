@@ -1,0 +1,52 @@
+.page {
+  max-width: 720px;
+  margin: 72px auto 0;
+  padding: 0 var(--page-gutter) 48px;
+  display: grid;
+  gap: 28px;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(28px, 5vw, 40px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+
+.updated {
+  margin: 8px 0 0;
+  color: var(--color-text-secondary);
+}
+
+.section {
+  display: grid;
+  gap: 10px;
+}
+
+.section h2 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.section p,
+.section li {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.section ul,
+.section ol {
+  margin: 0;
+  padding-left: 22px;
+  display: grid;
+  gap: 6px;
+}
+
+.english {
+  padding-top: 24px;
+  border-top: 1px solid var(--color-hairline);
+  color: var(--color-text-secondary);
+}

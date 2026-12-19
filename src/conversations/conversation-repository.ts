@@ -142,6 +142,14 @@ export class ConversationRepository {
       .run(this.now().toISOString(), id);
   }
 
+  /**
+   * Удаляет разговор по запросу клиента на удаление данных: вместе с ним каскадом уходят сообщения, корзина
+   * и заказы (ON DELETE CASCADE).
+   */
+  delete(id: string): void {
+    this.db.prepare("DELETE FROM conversations WHERE id = ?").run(id);
+  }
+
   /** Разговоры у менеджера, новые передачи сверху. */
   listHandoffs(): Conversation[] {
     return this.db
@@ -199,6 +207,17 @@ export class ConversationRepository {
             )
             .all(conversationId, limit);
     return rows.map(toMessage);
+  }
+
+  /** Когда клиент написал последний раз: от этого момента Meta даёт 24 часа на ответы в директ. */
+  lastUserMessageAt(conversationId: string): Date | undefined {
+    const row = this.db
+      .prepare<[string], { created_at: string }>(
+        `SELECT created_at FROM messages
+         WHERE conversation_id = ? AND role = 'user' ORDER BY seq DESC LIMIT 1`,
+      )
+      .get(conversationId);
+    return row && new Date(row.created_at);
   }
 
   /** Сколько сообщений клиент написал после момента `since` — для ограничения частоты. */

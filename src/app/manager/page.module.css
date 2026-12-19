@@ -187,6 +187,25 @@
   background: rgb(0 113 227 / 0.1);
 }
 
+.headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.danger {
+  flex: none;
+  padding: 10px 20px;
+  border: 0;
+  border-radius: var(--radius-control);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  color: #c4162a;
+  background: rgb(196 22 42 / 0.08);
+}
+
 @media (max-width: 760px) {
   .layout {
     grid-template-columns: 1fr;

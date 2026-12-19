@@ -68,6 +68,11 @@ export type CheckoutServiceDeps = {
   baseUrl: string;
   timezone: string;
   now?: () => Date;
+  /**
+   * Заказ только что стал оплаченным (ровно один раз на заказ, из любого пути: вебхук, страница успеха, чат).
+   * Канал Instagram шлёт по нему подтверждение в директ. Ошибка внутри не ломает подтверждение оплаты.
+   */
+  onPaid?: (order: Order) => void | Promise<void>;
 };
 
 /**
@@ -300,11 +305,18 @@ export class CheckoutService {
     const justPaid = this.deps.orders.markPaid(order.id, () =>
       this.deps.carts.clear(order.conversationId),
     );
-    return {
-      status: "paid",
-      order: this.deps.orders.byId(order.id)!,
-      justPaid,
-    };
+    const paid = this.deps.orders.byId(order.id)!;
+    if (justPaid && this.deps.onPaid) {
+      try {
+        await this.deps.onPaid(paid);
+      } catch (error) {
+        console.error(
+          `[checkout] уведомление об оплате ${paid.number} не ушло`,
+          error,
+        );
+      }
+    }
+    return { status: "paid", order: paid, justPaid };
   }
 
   /**

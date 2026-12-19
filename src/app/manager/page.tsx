@@ -10,7 +10,11 @@ import {
 } from "@/conversations/conversation-repository";
 import { RichText } from "@/components/rich-text";
 import { getDb } from "@/db";
-import { replyAction, returnToAgentAction } from "./actions";
+import {
+  deleteConversationAction,
+  replyAction,
+  returnToAgentAction,
+} from "./actions";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
@@ -153,18 +157,34 @@ function ConversationView({
             <p className={styles.summary}>{conversation.handoffSummary}</p>
           )}
         </div>
-        {inHandoff && (
-          <form action={returnToAgentAction}>
+        <div className={styles.headerActions}>
+          {inHandoff && (
+            <form action={returnToAgentAction}>
+              <input
+                type="hidden"
+                name="conversationId"
+                value={conversation.id}
+              />
+              <button type="submit" className={styles.secondary}>
+                Вернуть агенту
+              </button>
+            </form>
+          )}
+          <form action={deleteConversationAction}>
             <input
               type="hidden"
               name="conversationId"
               value={conversation.id}
             />
-            <button type="submit" className={styles.secondary}>
-              Вернуть агенту
+            <button
+              type="submit"
+              className={styles.danger}
+              title="По запросу клиента: переписка, корзина и заказы удаляются без возможности восстановить"
+            >
+              Удалить данные клиента
             </button>
           </form>
-        )}
+        </div>
       </header>
 
       <ol className={styles.messages}>

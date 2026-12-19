@@ -4,4 +4,8 @@ export const STORE = {
   subtitle: "Техника Apple",
   disclaimer:
     "Демо-магазин для обучения. Не связан с Apple Inc. iPhone, MacBook и другие товарные знаки принадлежат Apple Inc.",
+  /** Instagram магазина: директ — канал для вопросов и запросов на удаление данных. */
+  instagram: "s6ptember0",
+  /** С какой даты действуют политика конфиденциальности и условия. */
+  legalUpdated: "19 декабря 2026",
 } as const;

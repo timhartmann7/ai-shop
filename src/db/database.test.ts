@@ -38,6 +38,7 @@ describe("openDatabase", () => {
       expect(applied.map((row) => row.name)).toEqual([
         "001_conversations.sql",
         "002_cart_checkout.sql",
+        "003_instagram.sql",
       ]);
       db.close();
     } finally {
