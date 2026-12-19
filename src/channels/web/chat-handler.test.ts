@@ -6,8 +6,7 @@ import {
   silentModel,
 } from "@/agent/testing/scripted-model";
 import { catalog } from "@/catalog";
-import { ConversationRepository } from "@/conversations/conversation-repository";
-import { openDatabase } from "@/db/database";
+import { FakeStripe, testShop } from "@/checkout/testing/fake-stripe";
 import type { LanguageModel } from "ai";
 import {
   handleChatGet,
@@ -22,13 +21,13 @@ function setup(
   model: LanguageModel = scriptedModel([{ text: "Здравствуйте." }]),
 ) {
   let now = new Date("2026-12-17T12:00:00Z");
-  const conversations = new ConversationRepository(
-    openDatabase(":memory:"),
-    () => now,
-  );
+  const shop = testShop({ now: () => now });
+  const { conversations } = shop;
   const deps: WebChatDeps = {
     conversations,
     catalog,
+    cart: shop.cart,
+    checkout: shop.checkout,
     model,
     timezone: "America/New_York",
     now: () => now,
@@ -38,6 +37,7 @@ function setup(
   return {
     deps,
     conversations,
+    shop,
     advance(ms: number) {
       now = new Date(now.getTime() + ms);
     },
@@ -341,5 +341,101 @@ describe("GET /api/chat", () => {
       status: "active",
       messages: [],
     });
+  });
+});
+
+describe("корзина и оплата в чате", () => {
+  it("агент кладёт товар инструментом: позиция в базе, результат в истории для панели", async () => {
+    const { deps, shop, conversations } = setup(
+      scriptedModel([
+        {
+          toolCalls: [
+            {
+              toolName: "add_to_cart",
+              input: {
+                sku: "iphone-18-pro-256gb",
+                colorId: "black",
+                quantity: 1,
+              },
+            },
+          ],
+        },
+        { text: "Положил iPhone 18 Pro в корзину." },
+      ]),
+    );
+    await readStream(
+      await handleChatPost(
+        VISITOR,
+        body("Добавь iPhone 18 Pro 256 ГБ чёрный"),
+        deps,
+      ),
+    );
+    const conversation = conversations.find("web", VISITOR)!;
+    expect(shop.carts.get(conversation.id).items).toEqual([
+      { sku: "iphone-18-pro-256gb", colorId: "black", quantity: 1 },
+    ]);
+    const [, answer] = handleChatGet(VISITOR, deps).messages;
+    expect(
+      answer!.parts.find((part) => part.type === "tool-add_to_cart"),
+    ).toMatchObject({ state: "output-available", output: { ok: true } });
+  });
+
+  it("ссылка на оплату — в результате для кнопки, но не в запросе к модели", async () => {
+    const model = scriptedModel([
+      { toolCalls: [{ toolName: "create_checkout_link", input: {} }] },
+      { text: "Заказ ORC-000001 — нажмите «Оплатить»." },
+    ]);
+    const { deps, shop, conversations } = setup(model);
+    const { id } = conversations.findOrCreate("web", VISITOR);
+    await shop.cart.add(id, {
+      sku: "iphone-17-256gb",
+      colorId: "sage",
+      quantity: 1,
+    });
+    await shop.cart.setDelivery(id, "pickup");
+    await readStream(
+      await handleChatPost(VISITOR, body("Давайте оплату"), deps),
+    );
+
+    const [, answer] = handleChatGet(VISITOR, deps).messages;
+    expect(
+      answer!.parts.find((part) => part.type === "tool-create_checkout_link"),
+    ).toMatchObject({
+      output: { ok: true, url: expect.stringContaining("checkout.stripe.com") },
+    });
+    expect(JSON.stringify(model.doStreamCalls[1]!.prompt)).not.toContain(
+      "checkout.stripe.com",
+    );
+  });
+
+  it("в динамическом сообщении — корзина и статус заказа; оплату видно и без вебхука", async () => {
+    const model = scriptedModel([{ text: "Да, заказ оплачен." }]);
+    const { deps, shop, conversations } = setup(model);
+    const { id } = conversations.findOrCreate("web", VISITOR);
+    await shop.cart.add(id, {
+      sku: "iphone-17-256gb",
+      colorId: "sage",
+      quantity: 1,
+    });
+    await shop.cart.setDelivery(id, "pickup");
+    await shop.checkout.createLink(id);
+
+    await readStream(
+      await handleChatPost(VISITOR, body("Сколько выходит?"), deps),
+    );
+    const before = model.doStreamCalls[0]!.prompt[1]!;
+    expect(JSON.stringify(before)).toContain("ORC-000001 — НЕ оплачен");
+    expect(JSON.stringify(before)).toContain("Корзина клиента сейчас: 1 шт.");
+
+    // клиент оплатил, вебхука нет (stripe listen не запущен), страницу успеха не открыл
+    const order = shop.orders.latest(id)!;
+    (shop.stripe as FakeStripe).pay(order.stripeSessionId!);
+    await readStream(
+      await handleChatPost(VISITOR, body("Мой заказ оплачен?"), deps),
+    );
+    const after = JSON.stringify(model.doStreamCalls[1]!.prompt[1]);
+    expect(after).toContain("ORC-000001 — ОПЛАЧЕН");
+    expect(after).toContain("Корзина клиента сейчас пуста.");
+    expect(shop.orders.byId(order.id)!.status).toBe("paid");
   });
 });

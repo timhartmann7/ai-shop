@@ -15,9 +15,12 @@ import {
   type KeyboardEvent,
 } from "react";
 import type { ChatUIMessage } from "@/agent/tools";
+import { CART_TOOL_NAMES } from "@/agent/tools/cart-output";
 import type { ShowProductPhotoOutput } from "@/agent/tools/show-product-photo";
+import type { CheckoutLinkResult } from "@/checkout/checkout-service";
 import type { ConversationStatus } from "@/conversations/conversation-repository";
 import { RichText } from "@/components/rich-text";
+import { notifyCartChanged } from "./cart-events";
 import styles from "./chat-widget.module.css";
 
 const API = "/api/chat";
@@ -58,6 +61,34 @@ function isHandoff(message: ChatUIMessage): boolean {
   );
 }
 
+/** Id вызовов инструментов корзины, которые уже выполнились: после каждого нового панель перечитывает корзину. */
+function cartToolCallIds(messages: readonly ChatUIMessage[]): string[] {
+  const names = new Set<string>(CART_TOOL_NAMES.map((name) => `tool-${name}`));
+  return messages.flatMap((message) =>
+    message.parts.flatMap((part) =>
+      names.has(part.type) &&
+      "state" in part &&
+      part.state === "output-available" &&
+      "toolCallId" in part
+        ? [part.toolCallId]
+        : [],
+    ),
+  );
+}
+
+/** Кнопка «Оплатить» — ссылку создал инструмент create_checkout_link, модель её не пишет. */
+function PayButton({ link }: { link: CheckoutLinkResult }) {
+  if (!link.ok) {
+    return null;
+  }
+  return (
+    <a href={link.url} className={styles.pay}>
+      Оплатить {link.total}
+      <span className={styles.payNote}>Заказ {link.orderNumber} · Stripe</span>
+    </a>
+  );
+}
+
 function PhotoCard({ photo }: { photo: ShowProductPhotoOutput }) {
   if (!photo.ok) {
     return null;
@@ -88,7 +119,16 @@ function MessageView({ message }: { message: ChatUIMessage }) {
   const fromManager = message.metadata?.author === "manager";
   const author =
     message.role === "user" ? "Вы" : fromManager ? "Менеджер" : "Продавец";
-  const content = message.parts.map((part, index) => {
+  // Кнопка «Оплатить» — под текстом ответа: сначала клиент читает итог, потом платит.
+  const parts = [
+    ...message.parts.filter(
+      (part) => part.type !== "tool-create_checkout_link",
+    ),
+    ...message.parts.filter(
+      (part) => part.type === "tool-create_checkout_link",
+    ),
+  ];
+  const content = parts.map((part, index) => {
     if (part.type === "text") {
       return part.text ? (
         <p key={index} className={styles.text}>
@@ -101,6 +141,12 @@ function MessageView({ message }: { message: ChatUIMessage }) {
       part.state === "output-available"
     ) {
       return <PhotoCard key={index} photo={part.output} />;
+    }
+    if (
+      part.type === "tool-create_checkout_link" &&
+      part.state === "output-available"
+    ) {
+      return <PayButton key={index} link={part.output} />;
     }
     return null;
   });
@@ -200,6 +246,22 @@ function ChatPanel() {
       inputRef.current?.focus();
     }
   }, [open]);
+
+  // Агент поменял корзину — панель в шапке перечитывает её сразу, без перезагрузки страницы.
+  const seenCartCalls = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    const ids = cartToolCallIds(messages);
+    if (seenCartCalls.current === null) {
+      // Первая загрузка истории — это старые вызовы, панель и так читает корзину при открытии страницы.
+      if (loaded) seenCartCalls.current = new Set(ids);
+      return;
+    }
+    const fresh = ids.filter((id) => !seenCartCalls.current!.has(id));
+    if (fresh.length > 0) {
+      fresh.forEach((id) => seenCartCalls.current!.add(id));
+      notifyCartChanged();
+    }
+  }, [messages, loaded]);
 
   useEffect(() => {
     const list = listRef.current;

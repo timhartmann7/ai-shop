@@ -37,9 +37,14 @@ src/
   cart/
     pricing.ts           ЧИСТАЯ функция расчёта корзины: позиции, акции, доставка, итог в центах
     cart-repository.ts   корзина разговора в SQLite
-  checkout/              Stripe: создание Checkout Session, fulfillCheckout(sessionId)
+    cart-service.ts      проверки по каталогу (sku, цвет, наличие) + запись в базу + расчёт
+    present.ts           корзина в формате витрины: для панели и для агента
+  checkout/              Stripe: checkout-service.ts (createLink, fulfillCheckout), order-repository.ts,
+                         stripe-client.ts (обёртка над пакетом stripe), webhook-handler.ts, deps.ts,
+                         testing/fake-stripe.ts (Stripe в памяти для тестов и eval)
   channels/
-    web/                 chat-handler.ts (логика API чата), visitor.ts (cookie), chat-widget.tsx; панель корзины — слайс 3
+    web/                 chat-handler.ts (логика API чата), visitor.ts (cookie), chat-widget.tsx,
+                         cart-handler.ts (логика API корзины), cart-panel.tsx (кнопка в шапке и панель)
     instagram/           проверка подписи, разбор вебхука, отправка сообщений, обрезка до 1000 байт
   app/
     api/chat/route.ts               чат сайта (стрим)
@@ -47,6 +52,7 @@ src/
     api/stripe/webhook/route.ts     вебхук Stripe
     api/instagram/webhook/route.ts  вебхук Instagram (GET — проверка, POST — сообщения)
     checkout/success/page.tsx       страница успеха, сама проверяет оплату
+    checkout/cancel/page.tsx        возврат со Stripe без оплаты: корзина на месте, панель открывается
     manager/                        список передач менеджеру, ответ, «Вернуть агенту» (server actions)
   manager/basic-auth.ts  проверка пароля менеджера (proxy и server actions)
 scripts/                 knowledge-tokens.ts и eval.ts (запуск через tsx)
@@ -68,10 +74,10 @@ scripts/                 knowledge-tokens.ts и eval.ts (запуск через
 | ------------------ | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `conversations`    | 2     | `id` (UUID), `channel` (`web`/`instagram`), `external_id` (cookie или IGSID, уникален в канале), `status` (`active`/`handoff`), `handoff_reason` (`return`/`complaint`/`human`/`other`), `handoff_summary`, `handoff_at`, `created_at`, `updated_at` |
 | `messages`         | 2     | `seq` (порядок), `id` (id сообщения UI), `conversation_id`, `role` (`user`/`assistant`/`manager`), `parts` (JSON частей `UIMessage`, текстом — порядок ключей сохраняется для кэша), `created_at`                                                    |
-| `cart_items`       | 3     | `conversation_id`, `sku`, `color_id`, `quantity`; уникальны `(conversation_id, sku, color_id)`                                                                                                                                                       |
-| `carts`            | 3     | `conversation_id`, `delivery_method`, `promo_code`                                                                                                                                                                                                   |
-| `orders`           | 3     | `id`, `conversation_id`, `stripe_session_id` (уникален), снимок позиций и расчёта (JSON), `amount_cents`, `status` (`pending`/`paid`), `paid_at`                                                                                                     |
-| `stripe_events`    | 3     | `event_id` (первичный ключ) — уже обработанные события                                                                                                                                                                                               |
+| `cart_items`       | 3     | `seq` (порядок добавления), `conversation_id`, `sku`, `color_id`, `quantity` (> 0); уникальны `(conversation_id, sku, color_id)`. Цен нет: цены всегда из каталога                                                                                   |
+| `carts`            | 3     | `conversation_id` (первичный ключ), `delivery_method` (`courier`/`express`/`intercity`/`pickup` или пусто), `promo_code`, `updated_at`                                                                                                               |
+| `orders`           | 3     | `id` (число; номер для клиента `ORC-000012`), `conversation_id`, `stripe_session_id` (уникален), `checkout_url`, `snapshot` (расчёт `CartPricing` в JSON), `amount_cents`, `currency`, `status` (`pending`/`paid`), `created_at`, `paid_at`          |
+| `stripe_events`    | 3     | `event_id` (первичный ключ), `type`, `processed_at` — уже обработанные события                                                                                                                                                                       |
 | `instagram_events` | 4     | `message_mid` (первичный ключ) — уже обработанные входящие сообщения                                                                                                                                                                                 |
 
 Файл базы — `DATABASE_PATH` (по умолчанию `data/orchard.db`, в `.gitignore`). Тесты используют базу в памяти.
@@ -105,7 +111,7 @@ export const model = models.geminiLitePreview; // ← models.geminiLite, models.
 
 ```
 system: блок знаний (неизменный, кэшируется)       ← точка кэша, TTL 1 час
-system: динамика — текущие дата и время магазина, канал, статус корзины (короткое, не кэшируется)
+system: динамика — дата и время магазина, канал, корзина и последние заказы клиента (короткое, не кэшируется)
 messages: последние 20 сообщений разговора
 tools: инструменты агента (набор и порядок фиксированы)
 ```
@@ -171,23 +177,45 @@ Google. Это **открытый вопрос владельцу** (см. ни�
 
 ### Корзина и оплата (слайс 3)
 
-1. Агент вызывает `add_to_cart(sku, colorId, quantity)`. Код проверяет, что `sku` и цвет есть в каталоге и вариант
-   в наличии, и пишет в `cart_items`. Результат — корзина, посчитанная `pricing.ts`.
-2. Панель корзины на сайте читает `GET /api/cart` и обновляется, когда в ответе агента появился результат
-   инструмента корзины.
-3. `create_checkout_link` пересчитывает корзину, создаёт запись `orders` со снимком позиций и суммы (`pending`) и
-   Stripe Checkout Session: `mode: "payment"`, `line_items` с `price_data.unit_amount` в центах из расчёта
-   (скидки — отдельной строкой со скидкой или через ценообразование позиций, решает слайс 3; итог в Stripe обязан
-   совпасть с `amount_cents`), доставка — отдельной позицией, `client_reference_id` = id заказа,
-   `success_url` = `${PUBLIC_BASE_URL}/checkout/success?session_id={CHECKOUT_SESSION_ID}`.
-4. Подтверждение оплаты — одна идемпотентная функция `fulfillCheckout(sessionId)`: получает сессию из Stripe, проверяет
-   `payment_status === "paid"`, в одной транзакции переводит заказ в `paid` (только если он ещё `pending`) и
-   очищает корзину. Повторный и одновременный вызов ничего не меняет.
-5. `fulfillCheckout` вызывают и вебхук `checkout.session.completed` (подпись проверяется
-   `stripe.webhooks.constructEvent` по сырому телу `await req.text()`, `event.id` записывается в `stripe_events`,
-   повтор пропускается), и страница успеха. Страница сама проверяет оплату и не доверяет одному факту перехода.
-6. Локально события доставляет Stripe CLI: `stripe listen --forward-to localhost:3000/api/stripe/webhook`
-   (секрет `whsec_…` из вывода — в `STRIPE_WEBHOOK_SECRET`; точные флаги — `stripe listen --help`).
+1. Агент вызывает `add_to_cart(sku, colorId, quantity)`. `CartService` проверяет, что `sku` и цвет есть в каталоге и
+   вариант в наличии (не больше 10 штук одной позиции), и пишет в `cart_items`. Результат — корзина, посчитанная
+   `pricing.ts`, суммы уже строками («$1 240,65»). Ошибки («нет в наличии» с вариантами в наличии, «нет такого цвета»
+   со списком цветов) возвращаются агенту текстом.
+2. Панель корзины на сайте читает `GET /api/cart`. Виджет чата, увидев в ответе агента новый результат инструмента
+   корзины, шлёт событие `orchard:cart-changed`, и панель перечитывает корзину без перезагрузки. Из панели
+   (`POST /api/cart`) можно убрать позицию, выбрать доставку и перейти к оплате — тем же `createLink`, что у агента.
+   Панель рендерится порталом в `body`: у шапки `backdrop-filter`, внутри неё `position: fixed` прижимался бы к шапке.
+3. `create_checkout_link` (и кнопка в панели) вызывает `CheckoutService.createLink`: пересчитывает корзину, требует
+   выбранную доставку (экспресс — ещё и по времени), создаёт заказ `pending` со снимком расчёта и Checkout Session:
+   - `mode: "payment"`, `locale: "ru"`, `client_reference_id` = id заказа, `success_url` =
+     `${PUBLIC_BASE_URL}/checkout/success?session_id={CHECKOUT_SESSION_ID}`, `cancel_url` = `/checkout/cancel`;
+   - позиции — `price_data.unit_amount` в центах из расчёта; аксессуар со скидкой по акции — отдельной позицией
+     на 1 шт. по сниженной цене, остальные штуки — по цене каталога;
+   - `ORCHARD10` — купон Stripe `orchard10-1000` (`amount_off` $10, создаётся при первом использовании);
+   - платная доставка — отдельной позицией «Доставка: …»; бесплатная — без позиции, способ доставки виден
+     подписью у кнопки оплаты (`custom_text.submit`);
+   - адрес собирает Stripe (`shipping_address_collection`, США), кроме самовывоза.
+
+   После создания код сверяет `amount_total` сессии с `amount_cents` заказа: не совпало — сессия закрывается,
+   ссылки нет. Та же корзина и живая ссылка — отдаётся та же ссылка (без нового заказа); корзина изменилась —
+   прежняя неоплаченная сессия закрывается (`expire`), чтобы старую кнопку «Оплатить» из истории чата нельзя было
+   оплатить. Ссылку модель не видит (`toModelOutput`): клиент получает кнопку «Оплатить» от виджета.
+
+4. Подтверждение оплаты — одна идемпотентная функция `fulfillCheckout(sessionId)`: получает сессию из Stripe,
+   проверяет `payment_status === "paid"` и что `amount_total` равен `amount_cents`, в одной транзакции переводит
+   заказ в `paid` (`UPDATE … WHERE status = 'pending'`) и очищает корзину (позиции, доставку, промокод). Повторный
+   и одновременный вызов ничего не меняет.
+5. `fulfillCheckout` вызывают:
+   - вебхук `checkout.session.completed` (и `async_payment_succeeded`): подпись — `Stripe.webhooks.constructEvent`
+     по сырому телу `await request.text()`, неверная → 400; уже обработанный `event.id` (таблица `stripe_events`)
+     пропускается; ошибка обработки → 500, событие не отмечается, Stripe повторит;
+   - страница успеха — сама, не доверяя факту перехода;
+   - чат перед каждым ходом агента, если последний заказ ещё `pending` (не старше суток): агент знает об оплате,
+     даже если вебхук не дошёл.
+6. Динамическое системное сообщение агента: корзина (штук, итог, доставка) и до трёх последних заказов со статусом
+   («ОПЛАЧЕН …», «НЕ оплачен», старые — «заменён новым»). Это факт из базы, он важнее истории разговора.
+7. Локально события доставляет Stripe CLI: `stripe listen --events checkout.session.completed --forward-to
+localhost:3000/api/stripe/webhook` (секрет `whsec_…` из вывода — в `STRIPE_WEBHOOK_SECRET`).
    Тестовая карта `4242 4242 4242 4242`, любая будущая дата, любой CVC.
 
 ### Instagram (слайс 4)
@@ -233,29 +261,29 @@ Google. Это **открытый вопрос владельцу** (см. ни�
 
 Все — в `.env` (не коммитится), шаблон без значений — `.env.example`.
 
-| Переменная                     | Слайс                      | Что это                                                                                                   |
-| ------------------------------ | -------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `GOOGLE_GENERATIVE_AI_API_KEY` | 2                          | ключ Gemini из Google AI Studio (бесплатный)                                                              |
-| `ANTHROPIC_API_KEY`            | 2 (при переходе на Claude) | ключ Claude API                                                                                           |
-| `DATABASE_PATH`                | 2                          | путь к файлу SQLite, по умолчанию `data/orchard.db`                                                       |
-| `STORE_TIMEZONE`               | 2                          | часовой пояс магазина для сроков доставки, по умолчанию `America/New_York`                                |
-| `EVAL_RPM`                     | 2 (только `npm run eval`)  | предел запросов к модели в минуту при eval; по умолчанию 10 для Gemini (бесплатный ключ), 0 — без предела |
-| `MANAGER_PASSWORD`             | 2                          | пароль страницы `/manager`                                                                                |
-| `PUBLIC_BASE_URL`              | 3                          | публичный адрес сайта: `http://localhost:3000` локально, адрес туннеля для Instagram, домен на сервере    |
-| `STRIPE_SECRET_KEY`            | 3                          | тестовый секретный ключ `sk_test_…`                                                                       |
-| `STRIPE_WEBHOOK_SECRET`        | 3                          | `whsec_…` из `stripe listen` локально или из Dashboard на сервере                                         |
-| `META_APP_SECRET`              | 4                          | App Secret приложения Meta, для проверки подписи                                                          |
-| `INSTAGRAM_VERIFY_TOKEN`       | 4                          | любая строка, та же в настройках вебхука Meta                                                             |
-| `INSTAGRAM_ACCESS_TOKEN`       | 4                          | токен системного пользователя с `instagram_basic`, `instagram_manage_messages`                            |
-| `INSTAGRAM_ACCOUNT_ID`         | 4                          | id Instagram-аккаунта бизнеса                                                                             |
-| `DOMAIN`                       | 5                          | домен сервера для Caddy                                                                                   |
+| Переменная                     | Слайс                      | Что это                                                                                                    |
+| ------------------------------ | -------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | 2                          | ключ Gemini из Google AI Studio (бесплатный)                                                               |
+| `ANTHROPIC_API_KEY`            | 2 (при переходе на Claude) | ключ Claude API                                                                                            |
+| `DATABASE_PATH`                | 2                          | путь к файлу SQLite, по умолчанию `data/orchard.db`                                                        |
+| `STORE_TIMEZONE`               | 2                          | часовой пояс магазина для сроков доставки, по умолчанию `America/New_York`                                 |
+| `EVAL_RPM`                     | 2 (только `npm run eval`)  | предел запросов к модели в минуту при eval; по умолчанию 10 для Gemini (бесплатный ключ), 0 — без предела  |
+| `MANAGER_PASSWORD`             | 2                          | пароль страницы `/manager`                                                                                 |
+| `PUBLIC_BASE_URL`              | 3                          | публичный адрес сайта, по умолчанию `http://localhost:3000`; адрес туннеля для Instagram, домен на сервере |
+| `STRIPE_SECRET_KEY`            | 3                          | тестовый секретный ключ `sk_test_…`                                                                        |
+| `STRIPE_WEBHOOK_SECRET`        | 3                          | `whsec_…` из `stripe listen` локально или из Dashboard на сервере                                          |
+| `META_APP_SECRET`              | 4                          | App Secret приложения Meta, для проверки подписи                                                           |
+| `INSTAGRAM_VERIFY_TOKEN`       | 4                          | любая строка, та же в настройках вебхука Meta                                                              |
+| `INSTAGRAM_ACCESS_TOKEN`       | 4                          | токен системного пользователя с `instagram_basic`, `instagram_manage_messages`                             |
+| `INSTAGRAM_ACCOUNT_ID`         | 4                          | id Instagram-аккаунта бизнеса                                                                              |
+| `DOMAIN`                       | 5                          | домен сервера для Caddy                                                                                    |
 
 ## Запуск локально (без Docker)
 
 ```bash
 npm install
 npm run dev                                                   # сайт на http://localhost:3000
-stripe listen --forward-to localhost:3000/api/stripe/webhook  # слайс 3, во втором терминале
+stripe listen --events checkout.session.completed --forward-to localhost:3000/api/stripe/webhook  # слайс 3
 cloudflared tunnel --url http://localhost:3000                # слайс 4, публичный адрес для Meta
 ```
 

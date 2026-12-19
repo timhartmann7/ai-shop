@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { catalog } from "@/catalog";
-import { ConversationRepository } from "@/conversations/conversation-repository";
-import { openDatabase } from "@/db/database";
+import { testShop } from "@/checkout/testing/fake-stripe";
 import type { UIMessage } from "ai";
 import {
   dynamicContext,
@@ -21,7 +20,7 @@ function userMessage(text: string, id = text): UIMessage {
 }
 
 async function turn(steps: ScriptedStep[], history: UIMessage[]) {
-  const conversations = new ConversationRepository(openDatabase(":memory:"));
+  const { conversations, cart, checkout } = testShop();
   const conversation = conversations.findOrCreate("web", "visitor");
   const model = scriptedModel(steps);
   const logs: AgentTurnLog[] = [];
@@ -30,6 +29,8 @@ async function turn(steps: ScriptedStep[], history: UIMessage[]) {
     tools: createAgentTools({
       catalog,
       conversations,
+      cart,
+      checkout,
       conversationId: conversation.id,
     }),
     history,

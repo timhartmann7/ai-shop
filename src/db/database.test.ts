@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { openDatabase } from "./database";
 
 describe("openDatabase", () => {
-  it("создаёт таблицы conversations и messages в базе в памяти", () => {
+  it("создаёт таблицы разговоров, корзины и заказов в базе в памяти", () => {
     const db = openDatabase(":memory:");
     const tables = db
       .prepare<[], { name: string }>(
@@ -18,6 +18,10 @@ describe("openDatabase", () => {
         "conversations",
         "messages",
         "schema_migrations",
+        "carts",
+        "cart_items",
+        "orders",
+        "stripe_events",
       ]),
     );
   });
@@ -31,7 +35,10 @@ describe("openDatabase", () => {
       const applied = db
         .prepare<[], { name: string }>("SELECT name FROM schema_migrations")
         .all();
-      expect(applied.map((row) => row.name)).toEqual(["001_conversations.sql"]);
+      expect(applied.map((row) => row.name)).toEqual([
+        "001_conversations.sql",
+        "002_cart_checkout.sql",
+      ]);
       db.close();
     } finally {
       rmSync(dir, { recursive: true, force: true });

@@ -127,6 +127,8 @@
 }
 
 .message {
+  /* Скрытая подпись «Вы» (position: absolute) держится внутри сообщения, а не растягивает панель. */
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -353,4 +355,32 @@
   40% {
     opacity: 1;
   }
+}
+
+/* Кнопка оплаты под ответом агента: ссылку создал инструмент, а не модель. */
+.pay {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  width: 100%;
+  max-width: 260px;
+  padding: 12px 18px;
+  border-radius: 18px;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.25), rgb(255 255 255 / 0) 60%),
+    var(--color-accent);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 8px 20px rgb(0 113 227 / 0.3);
+  transition: transform 0.25s var(--ease);
+}
+
+.pay:hover {
+  transform: translateY(-1px);
+}
+
+.payNote {
+  font-size: 12px;
+  font-weight: 400;
+  opacity: 0.85;
 }

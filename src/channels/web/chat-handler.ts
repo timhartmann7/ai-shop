@@ -18,8 +18,11 @@ import {
   type AgentTurnLog,
 } from "@/agent/run-agent";
 import { cleanReplyText } from "@/agent/clean-reply";
+import { shopContext } from "@/agent/shop-context";
 import { createAgentTools } from "@/agent/tools";
+import type { CartService } from "@/cart/cart-service";
 import type { Catalog } from "@/catalog/catalog";
+import type { CheckoutService } from "@/checkout/checkout-service";
 import type {
   ConversationRepository,
   ConversationStatus,
@@ -39,6 +42,8 @@ const RATE_LIMIT = { messages: 20, windowMs: 60_000 } as const;
 export type WebChatDeps = {
   conversations: ConversationRepository;
   catalog: Catalog;
+  cart: CartService;
+  checkout: Pick<CheckoutService, "createLink" | "ordersForAgent">;
   model: LanguageModel;
   timezone: string;
   now?: () => Date;
@@ -168,8 +173,18 @@ export async function handleChatPost(
   const tools = createAgentTools({
     catalog: deps.catalog,
     conversations,
+    cart: deps.cart,
+    checkout: deps.checkout,
     conversationId: conversation.id,
   });
+  // Статус заказа перепроверяется у Stripe, если он ещё не оплачен: агент отвечает на «оплатился?» по факту.
+  // Сначала заказы, потом корзина: подтверждённая оплата очищает корзину.
+  const orders = await deps.checkout.ordersForAgent(conversation.id);
+  const shop = shopContext(
+    await deps.cart.view(conversation.id),
+    orders,
+    deps.timezone,
+  );
 
   let result: Awaited<ReturnType<typeof runAgent>>;
   try {
@@ -183,6 +198,7 @@ export async function handleChatPost(
       knowledge: deps.knowledge,
       onLog: deps.onLog,
       timeout: deps.timeout,
+      shop,
     });
   } catch (error) {
     console.error("[chat] агент не запустился", error);

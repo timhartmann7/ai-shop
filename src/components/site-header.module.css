@@ -21,6 +21,10 @@
   box-shadow: var(--glass-shadow);
 }
 
+.bar > nav {
+  margin-left: auto;
+}
+
 .brand {
   display: flex;
   align-items: baseline;
@@ -61,6 +65,7 @@
 
 @media (max-width: 640px) {
   .bar {
+    gap: 4px;
     padding-left: 16px;
   }
 
@@ -69,7 +74,7 @@
   }
 
   .link {
-    padding: 8px 9px;
+    padding: 8px 6px;
     font-size: 13px;
   }
 }

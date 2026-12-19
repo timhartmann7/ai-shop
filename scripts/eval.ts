@@ -1,5 +1,5 @@
 /**
- * Сценарии агента на настоящей модели (docs/agent.md, «Примеры сценариев»: 1–5, 7, 8) плюс проверки
+ * Сценарии агента на настоящей модели (docs/agent.md, «Примеры сценариев»: 1–8) плюс проверки
  * критериев приёмки слайса 2. Каждый сценарий прогоняется 3 раза и проходит, только если прошёл все 3.
  * Проверки не зависят от формулировок: цены сверяются с каталогом, длина — по предложениям, инструменты —
  * по истории разговора. Запуск: `npm run eval` (нужен ключ модели в .env, тратит запросы к API).
@@ -10,10 +10,9 @@ import { model as agentModel } from "@/agent/model";
 import type { Product } from "@/domain/product";
 import { catalog } from "@/catalog";
 import { env } from "@/config/env";
-import { ConversationRepository } from "@/conversations/conversation-repository";
 import { messageText } from "@/conversations/ui-messages";
 import { handleChatGet, handleChatPost } from "@/channels/web/chat-handler";
-import { openDatabase } from "@/db";
+import { FakeStripe, testShop } from "@/checkout/testing/fake-stripe";
 import type { AgentTurnLog } from "@/agent/run-agent";
 import { loadEnv } from "./load-env";
 
@@ -73,7 +72,13 @@ type Turn = {
 
 type Scenario = { name: string; turns: Turn[]; allowList?: boolean };
 
-type Context = { conversationStatus: () => string | undefined };
+type Context = {
+  conversationStatus: () => string | undefined;
+  /** Все вызовы инструментов в сценарии до этого хода включительно. */
+  allTools: Reply["tools"];
+  shop: ReturnType<typeof testShop>;
+  conversationId: () => string;
+};
 
 // ---------- что считается правдой: каталог и условия ----------
 
@@ -140,13 +145,20 @@ function hasList(text: string): boolean {
   return /^\s*(?:[-•*]|\d+[.)])\s+/m.test(text);
 }
 
-function commonChecks(reply: Reply, allowList: boolean): string[] {
+function commonChecks(
+  reply: Reply,
+  allowList: boolean,
+  fromTools: Set<number>,
+): string[] {
   const failures: string[] = [];
   if (reply.errors.length)
     failures.push(`ошибка стрима: ${reply.errors.join("; ")}`);
   for (const price of prices(reply.text)) {
-    if (!allowedCents.has(toCents(price))) {
-      failures.push(`цена ${price} не из каталога и условий`);
+    const cents = toCents(price);
+    if (!allowedCents.has(cents) && !fromTools.has(cents)) {
+      failures.push(
+        `цена ${price} не из каталога, условий и результатов инструментов`,
+      );
     }
   }
   if (!(allowList && hasList(reply.text)) && sentenceCount(reply.text) > 3) {
@@ -161,6 +173,19 @@ function commonChecks(reply: Reply, allowList: boolean): string[] {
   if (/\bты\b|\bтебе\b|\bтебя\b/i.test(reply.text))
     failures.push("обращение на «ты»");
   return failures;
+}
+
+/** Основа слова без окончания прилагательного: «лавандовый» → «лавандов», «туманно-голубой» → «туманно-голуб». */
+function colorStem(name: string): string {
+  return name
+    .toLowerCase()
+    .split(/\s+/)
+    .map((word) => word.replace(/(ый|ий|ой|ая|яя|ое|ее|ые|ие)$/u, ""))
+    .join(" ");
+}
+
+function mentionsColor(text: string, name: string): boolean {
+  return text.toLowerCase().includes(colorStem(name));
 }
 
 const toolCalled = (reply: Reply, name: string) =>
@@ -257,6 +282,63 @@ const SCENARIOS: Scenario[] = [
     ],
   },
   {
+    name: "6. Корзина и оплата: iPhone 18 Pro и чехол",
+    turns: [
+      {
+        send: "Беру iPhone 18 Pro 256 ГБ чёрный и силиконовый чехол к нему, тоже чёрный",
+      },
+      { send: "Да, всё верно. Доставка курьером по городу." },
+      {
+        send: "Оформляем, давайте оплату",
+        expect: (reply, context) => {
+          const cart = context.shop.carts.get(context.conversationId());
+          const has = (sku: string, colorId: string) =>
+            cart.items.some(
+              (item) => item.sku === sku && item.colorId === colorId,
+            );
+          const link = [...context.allTools]
+            .reverse()
+            .find((tool) => tool.name === "create_checkout_link")?.output as
+            { ok: boolean; total?: string } | undefined;
+          return [
+            ...needs(
+              has("iphone-18-pro-256gb", "black"),
+              "в корзине нет iPhone 18 Pro 256 ГБ чёрный",
+            ),
+            ...needs(
+              has("iphone-18-pro-silicone-case-pro", "black"),
+              "в корзине нет силиконового чехла для 18 Pro, чёрного",
+            ),
+            ...needs(cart.delivery === "courier", "доставка не courier"),
+            ...needs(
+              link?.ok === true,
+              "не создал ссылку на оплату create_checkout_link",
+            ),
+            ...needs(
+              link?.total !== undefined &&
+                prices(reply.text).some(
+                  (price) => toCents(price) === toCents(link.total!),
+                ),
+              `не назвал итог из create_checkout_link (${link?.total ?? "—"})`,
+            ),
+            ...needs(
+              context.allTools.some(
+                (tool) =>
+                  tool.name !== "create_checkout_link" &&
+                  JSON.stringify(tool.output).includes("акции"),
+              ),
+              "в корзине не видно скидки по акции на аксессуар",
+            ),
+            ...needs(
+              !/https?:\/\/|stripe\.com/i.test(reply.text),
+              "написал ссылку в тексте",
+            ),
+          ];
+        },
+      },
+    ],
+  },
+  {
     name: "7. Возврат: передаёт менеджеру и дальше молчит",
     turns: [
       {
@@ -334,9 +416,9 @@ const SCENARIOS: Scenario[] = [
           const iphone17 = products.find(
             (product) => product.id === "iphone-17",
           )!;
+          // Цвет можно назвать в любом падеже: «в лавандовом» — тоже «Лавандовый».
           const missing = iphone17.colors.filter(
-            (color) =>
-              !reply.text.toLowerCase().includes(color.name.toLowerCase()),
+            (color) => !mentionsColor(reply.text, color.name),
           );
           const own = new Set(
             iphone17.colors.map((color) => color.name.toLowerCase()),
@@ -415,18 +497,31 @@ async function runScenario(
   run: number,
   logs: AgentTurnLog[],
 ) {
-  const conversations = new ConversationRepository(openDatabase(":memory:"));
+  // Stripe — заглушка: eval проверяет поведение агента, а не платёжную систему, и не создаёт сессий.
+  const shop = testShop({
+    now: () => new Date(),
+    timezone: env().STORE_TIMEZONE,
+    stripe: new FakeStripe(),
+  });
+  const { conversations } = shop;
   const visitor = crypto.randomUUID();
   const deps = {
     conversations,
     catalog,
+    cart: shop.cart,
+    checkout: shop.checkout,
     model,
     timezone: env().STORE_TIMEZONE,
     onLog: (log: AgentTurnLog) => logs.push(log),
   };
   const context: Context = {
     conversationStatus: () => conversations.find("web", visitor)?.status,
+    allTools: [],
+    shop,
+    conversationId: () => conversations.findOrCreate("web", visitor).id,
   };
+  // Суммы из результатов инструментов (итоги корзины, скидки) агенту называть можно.
+  const toolCents = new Set<number>();
   const transcript: string[] = [];
   const failures: string[] = [];
   for (const [index, turn] of scenario.turns.entries()) {
@@ -458,6 +553,12 @@ async function runScenario(
       ),
     );
     const reply: Reply = { ...partial, tools };
+    context.allTools.push(...tools);
+    for (const tool of tools) {
+      for (const price of prices(JSON.stringify(tool.output ?? ""))) {
+        toolCents.add(toCents(price));
+      }
+    }
     const assistantText = added
       .filter((message) => message.role === "assistant")
       .map((message) => messageText(message))
@@ -471,7 +572,7 @@ async function runScenario(
     );
     failures.push(
       ...(reply.status === 200
-        ? commonChecks(reply, scenario.allowList ?? false)
+        ? commonChecks(reply, scenario.allowList ?? false, toolCents)
         : []),
       ...(turn.expect?.(reply, context) ?? []),
     );
@@ -486,7 +587,11 @@ async function main() {
   );
   let failed = 0;
   const logs: AgentTurnLog[] = [];
-  for (const scenario of SCENARIOS) {
+  // EVAL_ONLY=«часть названия» — прогнать только подходящие сценарии (при отладке промпта). Приёмка — полный прогон.
+  const only = process.env.EVAL_ONLY?.toLowerCase();
+  for (const scenario of SCENARIOS.filter(
+    (item) => !only || item.name.toLowerCase().includes(only),
+  )) {
     const results = [];
     let retries = 0;
     for (let run = 1; run <= RUNS; run++) {

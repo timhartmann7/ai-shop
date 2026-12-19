@@ -27,6 +27,16 @@ const envSchema = z.object({
     timezone.default("America/New_York"),
   ),
   MANAGER_PASSWORD: optional,
+  /** Публичный адрес сайта: на него Stripe возвращает клиента после оплаты. */
+  PUBLIC_BASE_URL: z.preprocess(
+    (value) => (value === "" ? undefined : value),
+    z
+      .url({ protocol: /^https?$/ })
+      .default("http://localhost:3000")
+      .transform((value) => value.replace(/\/+$/, "")),
+  ),
+  STRIPE_SECRET_KEY: optional,
+  STRIPE_WEBHOOK_SECRET: optional,
 });
 
 export type Env = z.infer<typeof envSchema>;

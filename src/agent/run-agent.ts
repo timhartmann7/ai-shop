@@ -40,6 +40,7 @@ export function dynamicContext(
   now: Date,
   timezone: string,
   channel: Channel,
+  shop?: string,
 ): string {
   const time = new Intl.DateTimeFormat("ru-RU", {
     timeZone: timezone,
@@ -50,7 +51,8 @@ export function dynamicContext(
     hour: "2-digit",
     minute: "2-digit",
   }).format(now);
-  return `Сейчас по времени магазина: ${time}. Канал: ${CHANNEL_NAMES[channel]}.`;
+  const base = `Сейчас по времени магазина: ${time}. Канал: ${CHANNEL_NAMES[channel]}.`;
+  return shop ? `${base} ${shop}` : base;
 }
 
 /**
@@ -141,6 +143,8 @@ export type RunAgentOptions = {
   onLog?: (log: AgentTurnLog) => void;
   /** Пределы времени хода; в тестах — короче. */
   timeout?: AgentTimeout;
+  /** Корзина и последний заказ клиента (shopContext) — в динамическое сообщение. */
+  shop?: string;
 };
 
 /**
@@ -157,6 +161,7 @@ export async function runAgent({
   knowledge,
   onLog = (log) => console.info(formatTurnLog(log)),
   timeout = TIMEOUT,
+  shop,
 }: RunAgentOptions) {
   const block = knowledge ?? (await knowledgeBlock());
   const messages = await convertToModelMessages(history.slice(-HISTORY_LIMIT), {
@@ -169,7 +174,7 @@ export async function runAgent({
     tools,
     instructions: agentInstructions(
       block,
-      dynamicContext(now, timezone, channel),
+      dynamicContext(now, timezone, channel, shop),
     ),
     messages,
     stopWhen: isStepCount(MAX_STEPS),
