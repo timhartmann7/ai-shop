@@ -1,0 +1,28 @@
+# Магазин на сервере (слайс 5). HTTPS и домен — у общего Caddy сервера: он уже занимает порты 80/443 для других
+# проектов, поэтому своего Caddy здесь нет. Caddy находит приложение по имени ai-shop в своей сети; её имя —
+# PROXY_NETWORK в .env рядом с этим файлом. Подробно — docs/deploy.md.
+services:
+  app:
+    build: .
+    image: ai-shop:latest
+    env_file: .env
+    environment:
+      DATABASE_PATH: /app/storage/orchard.db
+    volumes:
+      - storage:/app/storage
+    expose:
+      - "3000"
+    restart: unless-stopped
+    networks:
+      default: {}
+      proxy:
+        aliases:
+          - ai-shop
+
+volumes:
+  storage:
+
+networks:
+  proxy:
+    name: "${PROXY_NETWORK:?задайте PROXY_NETWORK в .env — сеть общего Caddy}"
+    external: true

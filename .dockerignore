@@ -1,0 +1,13 @@
+# Ключи не попадают в образ: .env живёт только на сервере и передаётся через env_file.
+.env*
+!.env.example
+.git
+node_modules
+.next
+coverage
+screenshots
+data/*.db
+data/*.db-*
+backups
+*.log
+.DS_Store
